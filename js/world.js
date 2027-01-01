@@ -1,0 +1,219 @@
+// === 1st-Person Engine v0.1.0 (water reflections, raft physics, splash gravity, breath, pause) ===
+    const FACE_STEPS = [2, 4, 8, 16]; // 2x2=4 (min), 4x4=16, 8x8=64, 16x16=256 faces per square unit
+    let fpInit = false, fpR, fpSc, fpCam, fpSea, fpSheet, fpRim, fpClouds = [], fpHemi, fpDir, fpEnv;
+    const splashes = []; let splashGeo = null, splashMat = null;
+    const fp = { x:0, y:1.7, z:2.2, vy:0, yaw:0, pitch:-0.05, onGround:true, inWater:false, jumpHeld:false, breath:5.0, paused:false, splashOn:true, faceIdx:1, jx:0, jy:0, joyId:null, lookId:null, lx:0, ly:0, lastT:0, wasInWater:false };
+    const EYE = 1.7, GRAV = -19, JUMP = 7.4, SPEED = 4.6, SHEET = 4.5, WATER_Y = -0.25;
+
+    const waveH = (x, z, t) => Math.sin(x * 0.32 + t * 2.0) * Math.cos(-z * 0.28 + t * 1.5) * (0.16 + state.waveBoost * 0.38);
+
+    function makeSkyEnv(renderer, night) {
+      const c2 = document.createElement("canvas"); c2.width = 512; c2.height = 256;
+      const g = c2.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 256);
+      if (night) { gr.addColorStop(0,"#051126"); gr.addColorStop(0.55,"#1a4269"); gr.addColorStop(1,"#041220"); }
+      else { gr.addColorStop(0,"#1f6fb2"); gr.addColorStop(0.48,"#87ceeb"); gr.addColorStop(0.55,"#fde2b8"); gr.addColorStop(1,"#13557a"); }
+      g.fillStyle = gr; g.fillRect(0, 0, 512, 256);
+      g.fillStyle = night ? "#e2e8f0" : "#fff7c2";
+      g.beginPath(); g.arc(280, 74, 24, 0, Math.PI * 2); g.fill();
+      const tex = new THREE.CanvasTexture(c2); tex.mapping = THREE.EquirectangularReflectionMapping;
+      const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromEquirectangular(tex);
+      tex.dispose(); pm.dispose(); return rt.texture;
+    }
+
+    function buildWaterGeo() {
+      const sub = FACE_STEPS[fp.faceIdx];
+      const segs = Math.min(96, sub * 8); // scales cleanly: 16, 32, 64, 96 segs on sea mesh
+      if (fpSea) { fpSea.geometry.dispose(); fpSea.geometry = new THREE.PlaneGeometry(180, 180, segs, segs); }
+    }
+
+    function spawnSplashes(x, y, z, count) {
+      if (!fp.splashOn || !fpSc) return;
+      for (let i = 0; i < count; i++) {
+        const m = new THREE.Mesh(splashGeo, splashMat);
+        m.position.set(x + (Math.random() - 0.5) * 0.6, y, z + (Math.random() - 0.5) * 0.6);
+        const a = Math.random() * Math.PI * 2, sp = 1.6 + Math.random() * 2.8;
+        m.userData = { vx: Math.cos(a) * sp, vy: 2.8 + Math.random() * 3.2, vz: Math.sin(a) * sp, life: 1.5 };
+        fpSc.add(m); splashes.push(m);
+      }
+    }
+
+    function initFP() {
+      if (fpInit || typeof THREE === "undefined") return;
+      fpInit = true; splashGeo = new THREE.SphereGeometry(0.08, 6, 6); splashMat = new THREE.MeshBasicMaterial({ color:"#e0f2fe", transparent:true, opacity:0.85 });
+      fpR = new THREE.WebGLRenderer({ canvas: $("fp-canvas"), antialias: true });
+      fpR.shadowMap.enabled = true; fpR.shadowMap.type = THREE.PCFSoftShadowMap;
+      fpR.toneMapping = THREE.ACESFilmicToneMapping;
+      fpSc = new THREE.Scene();
+      fpEnv = makeSkyEnv(fpR, state.isNight);
+      fpSc.environment = fpEnv;
+      fpSc.background = new THREE.Color("#87ceeb");
+      fpSc.fog = new THREE.FogExp2("#87ceeb", 0.008);
+      fpCam = new THREE.PerspectiveCamera(68, 1, 0.1, 220);
+      fpHemi = new THREE.HemisphereLight("#ffffff", "#5da9d6", 1.15); fpSc.add(fpHemi);
+      fpDir = new THREE.DirectionalLight("#fff6d6", 1.85); fpDir.position.set(14, 24, 12); fpDir.castShadow = true; fpSc.add(fpDir);
+      // Atmospheric Sky Dome (Rayleigh + Mie horizon gradient)
+      const skyGeo = new THREE.SphereGeometry(185, 32, 20);
+      const skyMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide, depthWrite: false,
+        uniforms: {
+          uTop: { value: new THREE.Color("#1f5fa8") },
+          uMid: { value: new THREE.Color("#69b4e3") },
+          uHor: { value: new THREE.Color("#fde4c4") },
+          uSunDir: { value: new THREE.Vector3(0.28, 0.46, -0.84).normalize() },
+          uSunCol: { value: new THREE.Color("#fff3c4") }
+        },
+        vertexShader: "varying vec3 vP; void main(){ vP=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+        fragmentShader: "uniform vec3 uTop,uMid,uHor,uSunDir,uSunCol; varying vec3 vP; void main(){ float h=clamp(vP.y,0.0,1.0); vec3 c=mix(uHor,uMid,smoothstep(0.0,0.32,h)); c=mix(c,uTop,smoothstep(0.28,0.92,h)); float sd=max(dot(vP,uSunDir),0.0); c+=uSunCol*pow(sd,22.0)*0.42 + vec3(1.0,0.98,0.9)*pow(sd,420.0)*1.3; gl_FragColor=vec4(c,1.0); }"
+      });
+      fpSc.add(new THREE.Mesh(skyGeo, skyMat));
+
+      // Ultra-realistic layered Sun glow & corona sprite
+      const sc2 = document.createElement("canvas"); sc2.width = sc2.height = 256;
+      const sg2 = sc2.getContext("2d"), sgr = sg2.createRadialGradient(128,128,6,128,128,128);
+      sgr.addColorStop(0,"rgba(255,253,240,1)"); sgr.addColorStop(0.14,"rgba(255,244,196,0.95)");
+      sgr.addColorStop(0.32,"rgba(255,214,130,0.45)"); sgr.addColorStop(0.62,"rgba(255,190,110,0.12)");
+      sgr.addColorStop(1,"rgba(255,190,110,0)"); sg2.fillStyle=sgr; sg2.fillRect(0,0,256,256);
+      const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map:new THREE.CanvasTexture(sc2), blending:THREE.AdditiveBlending, depthWrite:false, transparent:true }));
+      sunSprite.position.set(34, 56, -102); sunSprite.scale.set(44, 44, 1); fpSc.add(sunSprite);
+
+      // Procedural volumetric-style clouds (sunlit cream top, cool slate underside)
+      const makeCloudTex = (seed) => {
+        const cc = document.createElement("canvas"); cc.width = 512; cc.height = 256;
+        const g = cc.getContext("2d"); let rnd = seed * 9301 + 49297;
+        const r = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
+        for (let i = 0; i < 42; i++) {
+          const px = 110 + r() * 292, py = 95 + r() * 92 + (1 - Math.abs((px - 256) / 200)) * -32;
+          const rad = 28 + r() * 54, isLow = py > 142;
+          const cg = g.createRadialGradient(px, py - rad * 0.22, rad * 0.1, px, py, rad);
+          if (isLow) { cg.addColorStop(0,"rgba(205,220,238,0.42)"); cg.addColorStop(1,"rgba(175,198,224,0)"); }
+          else { cg.addColorStop(0,"rgba(255,252,244,0.68)"); cg.addColorStop(0.55,"rgba(246,248,252,0.34)"); cg.addColorStop(1,"rgba(235,244,252,0)"); }
+          g.fillStyle = cg; g.beginPath(); g.arc(px, py, rad, 0, Math.PI * 2); g.fill();
+        }
+        return new THREE.CanvasTexture(cc);
+      };
+      const cloudTexes = [makeCloudTex(3), makeCloudTex(11), makeCloudTex(29)];
+      for (let i = 0; i < 16; i++) {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTexes[i % 3], transparent:true, depthWrite:false, opacity:0.88 }));
+        const ang = (i / 16) * Math.PI * 2 + (i % 2) * 0.25, dist = 58 + (i % 4) * 24;
+        sp.position.set(Math.cos(ang) * dist, 24 + (i % 4) * 5.5, Math.sin(ang) * dist);
+        const w = 38 + (i % 3) * 16; sp.scale.set(w, w * 0.48, 1);
+        sp.userData.spd = 0.7 + (i % 4) * 0.35; fpSc.add(sp); fpClouds.push(sp);
+      }
+      fpSc.userData.skyMat = skyMat;
+
+      // Semi-transparent reflective ocean (user's story-engine.js wave equation + envMap reflections)
+      const seaMat = new THREE.MeshStandardMaterial({ color:"#167aa8", roughness:0.08, metalness:0.78, transparent:true, opacity:0.72, side:THREE.DoubleSide, envMapIntensity:1.5 });
+      fpSea = new THREE.Mesh(new THREE.PlaneGeometry(180, 180, 32, 32), seaMat);
+      fpSea.rotation.x = -Math.PI / 2; fpSea.position.y = WATER_Y; fpSc.add(fpSea);
+
+      // Plain white square sheet with wave physics (bobs, pitches, rolls)
+      fpSheet = new THREE.Mesh(new THREE.BoxGeometry(SHEET * 2, 0.28, SHEET * 2), new THREE.MeshStandardMaterial({ color:"#f8fafc", roughness:0.88, metalness:0.02 }));
+      fpSheet.receiveShadow = true; fpSc.add(fpSheet);
+      fpRim = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(SHEET * 2, 0.29, SHEET * 2)), new THREE.LineBasicMaterial({ color:"#94a3b8" }));
+      fpSheet.add(fpRim);
+
+      resizeFP(); fp.lastT = performance.now(); requestAnimationFrame(tickFP);
+    }
+
+    function resizeFP() {
+      if (!fpR || !fpCam) return;
+      const w = window.innerWidth, h = window.innerHeight;
+      fpR.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      fpR.setSize(w, h, false); fpCam.aspect = w / Math.max(1, h); fpCam.updateProjectionMatrix();
+    }
+
+    function resetPlayer() {
+      fp.x = 0; fp.y = EYE + 0.1; fp.z = 2.2; fp.vy = 0; fp.breath = 5.0; fp.onGround = true; fp.inWater = false;
+    }
+
+    function tickFP(now) {
+      requestAnimationFrame(tickFP);
+      if (state.screen !== "game" || !fpR) return;
+      const dt = Math.min((now - fp.lastT) / 1000, 0.05); fp.lastT = now;
+      if (fp.paused) { fpR.render(fpSc, fpCam); return; }
+      const t = now * 0.001;
+
+      // Floating raft physics (sample wave heights at edges for real tilt/rotation)
+      const hC = waveH(0, 0, t), hL = waveH(-SHEET, 0, t), hR = waveH(SHEET, 0, t), hF = waveH(0, SHEET, t), hB = waveH(0, -SHEET, t);
+      fpSheet.position.y = hC - 0.12;
+      fpSheet.rotation.z = Math.atan2(hR - hL, SHEET * 2) * 0.85;
+      fpSheet.rotation.x = Math.atan2(hB - hF, SHEET * 2) * 0.85;
+
+      // Movement (can walk off the sheet into the water!)
+      const spd = fp.inWater ? SPEED * 0.62 : SPEED;
+      const fwdX = -Math.sin(fp.yaw), fwdZ = -Math.cos(fp.yaw), rgtX = Math.cos(fp.yaw), rgtZ = -Math.sin(fp.yaw);
+      fp.x += (fwdX * (-fp.jy) + rgtX * fp.jx) * spd * dt;
+      fp.z += (fwdZ * (-fp.jy) + rgtZ * fp.jx) * spd * dt;
+
+      const onSheet = Math.abs(fp.x) <= SHEET && Math.abs(fp.z) <= SHEET;
+      const surfY = WATER_Y + waveH(fp.x, fp.z, t);
+      const sheetTopY = fpSheet.position.y + 0.14;
+
+      // Gravity & Swimming physics
+      fp.inWater = !onSheet && (fp.y - EYE * 0.45) < surfY;
+      if (fp.inWater && !fp.wasInWater) spawnSplashes(fp.x, surfY + 0.15, fp.z, 12);
+      fp.wasInWater = fp.inWater;
+
+      if (onSheet && fp.y <= sheetTopY + EYE && fp.vy <= 0 && fp.y >= sheetTopY + EYE - 0.9) {
+        fp.y = sheetTopY + EYE; fp.vy = 0; fp.onGround = true;
+      } else if (fp.inWater) {
+        fp.onGround = false;
+        fp.vy += (fp.jumpHeld ? 14.5 : -2.6) * dt;
+        fp.vy *= 0.92;
+        fp.y += fp.vy * dt;
+        if (fp.y > surfY + 1.25 && !fp.jumpHeld) fp.y = surfY + 1.25;
+      } else {
+        fp.onGround = false;
+        fp.vy += GRAV * dt;
+        fp.y += fp.vy * dt;
+      }
+
+      // 5-second Breath System when head is underwater
+      const headUnder = fp.y < surfY + 0.05;
+      $("uw-tint").classList.toggle("on", headUnder);
+      if (headUnder) {
+        fp.breath = Math.max(0, fp.breath - dt);
+        if (fp.breath <= 0) { toast("Out of breath! Respawned on raft"); resetPlayer(); }
+      } else if (fp.breath < 5.0) {
+        fp.breath = Math.min(5.0, fp.breath + dt * 2.5);
+      }
+      const showB = headUnder || fp.breath < 4.95;
+      $("breath-wrap").classList.toggle("hidden", !showB);
+      $("breath-label").textContent = "Breath " + fp.breath.toFixed(1) + "s";
+      $("breath-fill").style.width = ((fp.breath / 5.0) * 100).toFixed(1) + "%";
+
+      fpCam.position.set(fp.x, fp.y, fp.z);
+      fpCam.rotation.order = "YXZ"; fpCam.rotation.y = fp.yaw; fpCam.rotation.x = fp.pitch;
+
+      // Update wave geometry (story-engine.js equation)
+      const v = fpSea.geometry.attributes.position, amp = 0.16 + state.waveBoost * 0.38;
+      for (let n = 0; n < v.count; n++) v.setZ(n, Math.sin(v.getX(n) * 0.32 + t * 2.0) * Math.cos(v.getY(n) * 0.28 + t * 1.5) * amp);
+      v.needsUpdate = true; fpSea.geometry.computeVertexNormals();
+
+      // Update splash droplets (real gravity + sliding on tilted raft surface)
+      const gSlideX = -Math.sin(fpSheet.rotation.z) * 12, gSlideZ = Math.sin(fpSheet.rotation.x) * 12;
+      for (let i = splashes.length - 1; i >= 0; i--) {
+        const sp = splashes[i], u = sp.userData;
+        u.vy -= 14 * dt; u.life -= dt;
+        sp.position.x += u.vx * dt; sp.position.y += u.vy * dt; sp.position.z += u.vz * dt;
+        const onS = Math.abs(sp.position.x) <= SHEET && Math.abs(sp.position.z) <= SHEET;
+        if (onS && sp.position.y <= sheetTopY + 0.08 && u.vy < 0) {
+          sp.position.y = sheetTopY + 0.08; u.vy = 0;
+          u.vx += gSlideX * dt; u.vz += gSlideZ * dt; u.vx *= 0.96; u.vz *= 0.96;
+        }
+        if (u.life <= 0 || sp.position.y < WATER_Y - 1.5) { fpSc.remove(sp); splashes.splice(i, 1); }
+      }
+
+      for (const cl of fpClouds) { cl.position.x += cl.userData.spd * dt; if (cl.position.x > 135) cl.position.x = -135; }
+      const skyHex = state.isNight ? "#0d2542" : "#b8dff5";
+      fpSc.background.set(skyHex); fpSc.fog.color.set(skyHex);
+      if (fpSc.userData.skyMat) {
+        const u = fpSc.userData.skyMat.uniforms;
+        u.uTop.value.set(state.isNight ? "#040d1d" : "#1f5fa8");
+        u.uMid.value.set(state.isNight ? "#0f2e52" : "#69b4e3");
+        u.uHor.value.set(state.isNight ? "#22466a" : "#fde4c4");
+        u.uSunCol.value.set(state.isNight ? "#cbd5e1" : "#fff3c4");
+      }
+      fpHemi.intensity = state.isNight ? 0.55 : 1.15; fpDir.intensity = state.isNight ? 0.6 : 1.85;
+      fpR.render(fpSc, fpCam);
+    }

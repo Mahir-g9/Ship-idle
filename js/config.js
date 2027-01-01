@@ -1,0 +1,35 @@
+const APP_VERSION = "v0.1.0";
+    const IS_DEV_BUILD = true;
+    const state = { screen:"launch", soundOn:true, isNight:false, godMode:false, freeBuild:false, waveBoost:0 };
+    const $ = (id) => document.getElementById(id);
+    const toast = (m) => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 1400); };
+    function sync() {
+      const l = state.screen === "launch";
+      $("launch-screen").classList.toggle("hidden", !l);
+      $("game-screen").classList.toggle("hidden", l);
+      $("launch-version").textContent = APP_VERSION;
+      $("launch-version").classList.toggle("hidden", !l);
+      $("toggle-sound").textContent = state.soundOn ? "ON" : "OFF";
+      $("toggle-sound").classList.toggle("on", state.soundOn);
+      $("toggle-sky").textContent = state.isNight ? "NIGHT" : "DAY";
+      $("toggle-sky").classList.toggle("on", !state.isNight);
+      $("btn-open-cheats").classList.toggle("hidden", !IS_DEV_BUILD);
+      $("cheat-god").textContent = "God Mode: " + (state.godMode ? "ON" : "OFF");
+      $("cheat-god").classList.toggle("active", state.godMode);
+      $("cheat-free").textContent = "Free Build: " + (state.freeBuild ? "ON" : "OFF");
+      $("cheat-free").classList.toggle("active", state.freeBuild);
+    }
+    $("btn-play").onclick = () => { state.screen = "game"; sync(); };
+    if ($("btn-back")) $("btn-back").onclick = () => { state.screen = "launch"; sync(); };
+    if ($("btn-settings")) $("btn-settings").onclick = () => $("modal-settings").classList.remove("hidden");
+    $("close-settings").onclick = () => $("modal-settings").classList.add("hidden");
+    $("btn-open-cheats").onclick = () => { $("modal-settings").classList.add("hidden"); $("modal-cheats").classList.remove("hidden"); };
+    $("close-cheats").onclick = () => $("modal-cheats").classList.add("hidden");
+    $("modal-settings").onclick = (e) => { if (e.target.id === "modal-settings") $("modal-settings").classList.add("hidden"); };
+    $("modal-cheats").onclick = (e) => { if (e.target.id === "modal-cheats") $("modal-cheats").classList.add("hidden"); };
+    $("toggle-sound").onclick = () => { state.soundOn = !state.soundOn; sync(); };
+    $("toggle-sky").onclick = () => { state.isNight = !state.isNight; sync(); };
+    $("cheat-sky").onclick = () => { state.isNight = !state.isNight; sync(); toast(state.isNight ? "Night mode" : "Day mode"); };
+    $("cheat-wave").onclick = () => { state.waveBoost = 1; $("modal-cheats").classList.add("hidden"); toast("Big wave!"); };
+    $("cheat-god").onclick = () => { state.godMode = !state.godMode; sync(); };
+    $("cheat-free").onclick = () => { state.freeBuild = !state.freeBuild; sync(); };

@@ -1,0 +1,62 @@
+:root { --sun:#fff8db; --btn:#fff0c2; --lip:#c9a857; --glass:rgba(7,30,52,.64); --bdr:rgba(255,255,255,.22); }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
+    html,body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:#07263d; color:#f8fafc; }
+    .hidden { display:none !important; }
+    #world-canvas { position:fixed; inset:0; width:100%; height:100%; display:block; z-index:0; }
+    #launch-screen { position:fixed; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:max(14px,env(safe-area-inset-top)) 20px max(34px,env(safe-area-inset-bottom)); pointer-events:none; }
+    .launch-top { width:100%; max-width:520px; display:flex; justify-content:flex-end; }
+    .version-badge { padding:5px 11px; border-radius:999px; background:rgba(7,30,52,.45); border:1px solid rgba(255,240,194,.5); color:#fff6d6; font-size:12px; font-weight:800; backdrop-filter:blur(6px); }
+    .launch-center { width:100%; max-width:420px; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; }
+    .svg-logo { width:min(82vw,300px); height:auto; filter:drop-shadow(0 8px 18px rgba(7,22,46,.45)); animation:bob 4.2s ease-in-out infinite; }
+    .svg-boat { width:min(74vw,265px); height:auto; filter:drop-shadow(0 16px 20px rgba(4,19,33,.55)); animation:float 3.6s ease-in-out infinite; }
+    @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+    @keyframes float { 0%,100%{transform:translateY(0) rotate(-1.5deg)} 50%{transform:translateY(-9px) rotate(1.6deg)} }
+    .launch-bottom { width:100%; max-width:270px; pointer-events:auto; }
+    .btn-play { width:100%; border:none; border-radius:22px; padding:16px 32px; background:var(--btn); color:#1a2433; font-size:22px; font-weight:900; letter-spacing:1px; cursor:pointer; box-shadow:0 7px 0 var(--lip),0 16px 30px rgba(4,19,33,.45); }
+    .btn-play:active { transform:translateY(4px); box-shadow:0 3px 0 var(--lip); }
+    #game-screen { position:fixed; inset:0; z-index:3; display:flex; flex-direction:column; justify-content:space-between; padding:max(14px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom)); pointer-events:none; }
+    .game-top { width:100%; max-width:560px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; }
+    .icon-btn { pointer-events:auto; width:44px; height:44px; border-radius:50%; border:1px solid var(--bdr); background:var(--glass); backdrop-filter:blur(8px); color:#fff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
+    .icon-btn svg { width:22px; height:22px; }
+    .modal-backdrop { position:fixed; inset:0; z-index:20; background:rgba(4,15,28,.72); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:16px; }
+    .modal-card { width:100%; max-width:340px; background:#0d2b45; border:1px solid rgba(186,230,253,.24); border-radius:22px; padding:18px; }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .modal-title { margin:0; font-size:18px; font-weight:800; }
+    .close-btn { width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.08); color:#fff; font-size:18px; cursor:pointer; }
+    .setting-row { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid rgba(255,255,255,.09); }
+    .toggle-btn { border:none; border-radius:999px; padding:7px 14px; font-size:12px; font-weight:800; cursor:pointer; background:#334155; color:#e2e8f0; }
+    .toggle-btn.on { background:#34d399; color:#052e16; }
+    .dev-open-btn { width:100%; margin-top:12px; border:1px dashed rgba(251,191,36,.72); background:rgba(245,158,11,.16); color:#fde68a; border-radius:14px; padding:12px; font-size:13px; font-weight:800; cursor:pointer; }
+    .cheat-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+    .cheat-btn { border:1px solid rgba(255,240,194,.28); background:rgba(255,255,255,.08); color:#fff; border-radius:14px; padding:11px 10px; font-size:12px; font-weight:800; cursor:pointer; }
+    .cheat-btn.active { background:#f59e0b; color:#1c1917; }
+    #toast { position:fixed; top:68px; left:50%; transform:translateX(-50%); z-index:40; background:rgba(7,25,45,.92); color:#fff3c4; border:1px solid rgba(255,240,194,.35); border-radius:999px; padding:7px 15px; font-size:12px; font-weight:800; opacity:0; pointer-events:none; transition:opacity .18s ease; }
+    #toast.show { opacity:1; }
+  
+    #fp-canvas { position:fixed; inset:0; width:100%; height:100%; display:block; z-index:1; touch-action:none; pointer-events:auto; }
+    #crosshair { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:4; pointer-events:none; font-size:26px; font-weight:700; color:rgba(255,255,255,.92); text-shadow:0 1px 4px rgba(0,0,0,.6); line-height:1; }
+    .game-top-right { display:flex; align-items:center; gap:8px; pointer-events:auto; }
+    #joy-zone { position:fixed; left:max(20px,env(safe-area-inset-left)); bottom:max(24px,env(safe-area-inset-bottom)); width:124px; height:124px; border-radius:50%; background:rgba(255,255,255,.18); border:2px solid rgba(255,255,255,.45); backdrop-filter:blur(4px); z-index:5; pointer-events:auto; touch-action:none; display:flex; align-items:center; justify-content:center; }
+    #joy-knob { width:52px; height:52px; border-radius:50%; background:rgba(255,255,255,.82); box-shadow:0 4px 12px rgba(0,0,0,.3); pointer-events:none; transform:translate(0,0); }
+    #btn-jump { position:fixed; right:max(22px,env(safe-area-inset-right)); bottom:max(34px,env(safe-area-inset-bottom)); width:88px; height:88px; border-radius:50%; border:2px solid rgba(255,255,255,.55); background:rgba(255,240,194,.86); color:#1a2433; font-size:15px; font-weight:900; letter-spacing:.5px; z-index:5; pointer-events:auto; touch-action:none; box-shadow:0 6px 18px rgba(0,0,0,.3); }
+    #btn-jump:active { transform:scale(.92); background:#fff6d6; }
+    @media (orientation:landscape) {
+      #joy-zone { width:108px; height:108px; left:max(24px,env(safe-area-inset-left)); bottom:max(18px,env(safe-area-inset-bottom)); }
+      #joy-knob { width:44px; height:44px; }
+      #btn-jump { width:78px; height:78px; right:max(26px,env(safe-area-inset-right)); bottom:max(24px,env(safe-area-inset-bottom)); font-size:14px; }
+    }
+  
+    #uw-tint { position:fixed; inset:0; z-index:2; pointer-events:none; background:rgba(8,64,98,0); transition:background .2s ease; }
+    #uw-tint.on { background:rgba(8,64,98,.46); }
+    #breath-wrap { position:fixed; top:max(66px,calc(env(safe-area-inset-top) + 52px)); left:50%; transform:translateX(-50%); width:min(58vw,220px); z-index:6; pointer-events:none; text-align:center; }
+    #breath-label { font-size:11px; font-weight:800; color:#e0f2fe; text-shadow:0 1px 3px rgba(0,0,0,.6); margin-bottom:4px; }
+    #breath-bar { width:100%; height:10px; border-radius:999px; background:rgba(4,20,38,.6); border:1px solid rgba(255,255,255,.35); overflow:hidden; }
+    #breath-fill { width:100%; height:100%; background:linear-gradient(90deg,#38bdf8,#e0f2fe); transition:width .08s linear; }
+    .pause-stack { display:flex; flex-direction:column; gap:9px; margin-top:6px; }
+    .menu-row-btn { width:100%; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.1); color:#fff; border-radius:14px; padding:12px; font-size:14px; font-weight:800; cursor:pointer; }
+    .menu-row-btn.primary { background:#fff0c2; color:#1a2433; border-color:#f3d689; }
+    .menu-row-btn.danger { background:rgba(244,63,94,.2); border-color:rgba(244,63,94,.45); color:#fecdd3; }
+    .gfx-head { font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:#7dd3fc; margin:12px 0 4px; }
+    .slider-wrap { display:flex; flex-direction:column; gap:6px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.09); }
+    .slider-top { display:flex; justify-content:space-between; font-size:13px; font-weight:700; }
+    #water-faces-slider { width:100%; accent-color:#38bdf8; }
