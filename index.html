@@ -39,13 +39,27 @@
     .cheat-btn.active { background:#f59e0b; color:#1c1917; }
     #toast { position:fixed; top:68px; left:50%; transform:translateX(-50%); z-index:40; background:rgba(7,25,45,.92); color:#fff3c4; border:1px solid rgba(255,240,194,.35); border-radius:999px; padding:7px 15px; font-size:12px; font-weight:800; opacity:0; pointer-events:none; transition:opacity .18s ease; }
     #toast.show { opacity:1; }
+  
+    #fp-canvas { position:fixed; inset:0; width:100%; height:100%; display:block; z-index:1; touch-action:none; }
+    #crosshair { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:4; pointer-events:none; font-size:26px; font-weight:700; color:rgba(255,255,255,.92); text-shadow:0 1px 4px rgba(0,0,0,.6); line-height:1; }
+    .game-top-right { display:flex; align-items:center; gap:8px; pointer-events:auto; }
+    #joy-zone { position:fixed; left:max(20px,env(safe-area-inset-left)); bottom:max(24px,env(safe-area-inset-bottom)); width:124px; height:124px; border-radius:50%; background:rgba(255,255,255,.18); border:2px solid rgba(255,255,255,.45); backdrop-filter:blur(4px); z-index:5; pointer-events:auto; touch-action:none; display:flex; align-items:center; justify-content:center; }
+    #joy-knob { width:52px; height:52px; border-radius:50%; background:rgba(255,255,255,.82); box-shadow:0 4px 12px rgba(0,0,0,.3); pointer-events:none; transform:translate(0,0); }
+    #btn-jump { position:fixed; right:max(22px,env(safe-area-inset-right)); bottom:max(34px,env(safe-area-inset-bottom)); width:88px; height:88px; border-radius:50%; border:2px solid rgba(255,255,255,.55); background:rgba(255,240,194,.86); color:#1a2433; font-size:15px; font-weight:900; letter-spacing:.5px; z-index:5; pointer-events:auto; touch-action:none; box-shadow:0 6px 18px rgba(0,0,0,.3); }
+    #btn-jump:active { transform:scale(.92); background:#fff6d6; }
+    @media (orientation:landscape) {
+      #joy-zone { width:108px; height:108px; left:max(24px,env(safe-area-inset-left)); bottom:max(18px,env(safe-area-inset-bottom)); }
+      #joy-knob { width:44px; height:44px; }
+      #btn-jump { width:78px; height:78px; right:max(26px,env(safe-area-inset-right)); bottom:max(24px,env(safe-area-inset-bottom)); font-size:14px; }
+    }
   </style>
   <link href="https://fonts.googleapis.com/css2?family=Titan+One&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
   <canvas id="world-canvas"></canvas>
   <main id="launch-screen">
-    <div class="launch-top"><span class="version-badge" id="launch-version">v0.0.4</span></div>
+    <div class="launch-top"><span class="version-badge" id="launch-version">v0.0.5</span></div>
     <div class="launch-center">
       <svg class="svg-logo" viewBox="0 0 380 185" xmlns="http://www.w3.org/2000/svg" aria-label="Ship Idle">
         <defs>
@@ -95,10 +109,17 @@
   </main>
 
   <section id="game-screen" class="hidden">
+    <canvas id="fp-canvas"></canvas>
+    <div id="crosshair">+</div>
     <div class="game-top">
       <button class="icon-btn" id="btn-back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button>
-      <button class="icon-btn" id="btn-settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2.5" fill="#0d2b45"/><circle cx="15" cy="12" r="2.5" fill="#0d2b45"/><circle cx="10" cy="18" r="2.5" fill="#0d2b45"/></svg></button>
+      <div class="game-top-right">
+        <button class="icon-btn" id="btn-fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
+        <button class="icon-btn" id="btn-settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2.5" fill="#0d2b45"/><circle cx="15" cy="12" r="2.5" fill="#0d2b45"/><circle cx="10" cy="18" r="2.5" fill="#0d2b45"/></svg></button>
+      </div>
     </div>
+    <div id="joy-zone"><div id="joy-knob"></div></div>
+    <button id="btn-jump" aria-label="Jump">JUMP</button>
   </section>
 
   <div class="modal-backdrop hidden" id="modal-settings">
@@ -124,7 +145,7 @@
   <div id="toast"></div>
 
   <script>
-    const APP_VERSION = "v0.0.4";
+    const APP_VERSION = "v0.0.5";
     const IS_DEV_BUILD = true;
     const state = { screen:"launch", soundOn:true, isNight:false, godMode:false, freeBuild:false, waveBoost:0 };
     const $ = (id) => document.getElementById(id);
@@ -199,6 +220,188 @@
       requestAnimationFrame(draw);
     }
     addEventListener("resize", resize);
+    
+    // === 1st-Person Engine (using user's story-engine water & lighting style) ===
+    let fpInit = false, fpR, fpSc, fpCam, fpSea, fpClouds = [], fpSun, fpHemi, fpDir;
+    const fp = { x:0, y:1.7, z:2.2, vy:0, yaw:0, pitch:-0.05, onGround:true, jx:0, jy:0, joyId:null, lookId:null, lx:0, ly:0, lastT:0 };
+    const EYE = 1.7, GRAV = -19, JUMP = 7.4, SPEED = 4.6, SHEET = 4.5;
+
+    function initFP() {
+      if (fpInit || typeof THREE === "undefined") return;
+      fpInit = true;
+      const cv = $("fp-canvas");
+      fpR = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+      fpR.shadowMap.enabled = true;
+      fpR.shadowMap.type = THREE.PCFSoftShadowMap;
+      fpR.toneMapping = THREE.ACESFilmicToneMapping;
+      fpSc = new THREE.Scene();
+      fpSc.background = new THREE.Color("#87ceeb");
+      fpSc.fog = new THREE.FogExp2("#87ceeb", 0.008);
+      fpCam = new THREE.PerspectiveCamera(68, 1, 0.1, 220);
+      fpHemi = new THREE.HemisphereLight("#ffffff", "#5da9d6", 1.15);
+      fpSc.add(fpHemi);
+      fpDir = new THREE.DirectionalLight("#fff6d6", 1.8);
+      fpDir.position.set(14, 24, 12);
+      fpDir.castShadow = true;
+      fpSc.add(fpDir);
+
+      // Sun high in sky
+      fpSun = new THREE.Mesh(new THREE.SphereGeometry(4.2, 24, 24), new THREE.MeshBasicMaterial({ color:"#fff5bf" }));
+      fpSun.position.set(22, 42, -70);
+      fpSc.add(fpSun);
+
+      // Clouds engine (puffy drifting 3D cloud clusters)
+      const cMat = new THREE.MeshStandardMaterial({ color:"#ffffff", roughness:0.95, metalness:0 });
+      for (let i = 0; i < 12; i++) {
+        const g = new THREE.Group();
+        for (let b = 0; b < 4; b++) {
+          const m = new THREE.Mesh(new THREE.SphereGeometry(2.2 + (b % 2) * 1.1, 10, 10), cMat);
+          m.position.set((b - 1.5) * 2.1, (b % 2) * 0.7, (b % 3 - 1) * 0.8);
+          m.scale.y = 0.55;
+          g.add(m);
+        }
+        g.position.set((i % 4 - 1.5) * 28, 22 + (i % 3) * 4.5, -20 - Math.floor(i / 4) * 32);
+        g.userData.spd = 0.8 + (i % 3) * 0.45;
+        fpSc.add(g);
+        fpClouds.push(g);
+      }
+
+      // Water using exact story-engine.js formula
+      const wWaves = 0.14;
+      fpSea = new THREE.Mesh(
+        new THREE.PlaneGeometry(180, 180, 56, 56),
+        new THREE.MeshStandardMaterial({ color:"#1c77a8", roughness:0.15, metalness:0.6 })
+      );
+      fpSea.rotation.x = -Math.PI / 2;
+      fpSea.position.y = -0.35 + wWaves;
+      fpSc.add(fpSea);
+
+      // Plain white square sheet you stand on
+      const sheet = new THREE.Mesh(
+        new THREE.BoxGeometry(SHEET * 2, 0.24, SHEET * 2),
+        new THREE.MeshStandardMaterial({ color:"#f8fafc", roughness:0.92, metalness:0 })
+      );
+      sheet.position.y = -0.12;
+      sheet.receiveShadow = true;
+      fpSc.add(sheet);
+
+      // Subtle edge trim so you can feel where the sheet ends
+      const rim = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(SHEET * 2, 0.25, SHEET * 2)),
+        new THREE.LineBasicMaterial({ color:"#cbd5e1" })
+      );
+      rim.position.y = -0.12;
+      fpSc.add(rim);
+
+      resizeFP();
+      fp.lastT = performance.now();
+      requestAnimationFrame(tickFP);
+    }
+
+    function resizeFP() {
+      if (!fpR || !fpCam) return;
+      const w = window.innerWidth, h = window.innerHeight;
+      fpR.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      fpR.setSize(w, h, false);
+      fpCam.aspect = w / Math.max(1, h);
+      fpCam.updateProjectionMatrix();
+    }
+
+    function tickFP(now) {
+      requestAnimationFrame(tickFP);
+      if (state.screen !== "game" || !fpR) return;
+      const dt = Math.min((now - fp.lastT) / 1000, 0.05);
+      fp.lastT = now;
+      const t = now * 0.001;
+
+      // Movement from joystick relative to look yaw
+      const fwdX = -Math.sin(fp.yaw), fwdZ = -Math.cos(fp.yaw);
+      const rgtX = Math.cos(fp.yaw), rgtZ = -Math.sin(fp.yaw);
+      const mvX = fwdX * (-fp.jy) + rgtX * fp.jx;
+      const mvZ = fwdZ * (-fp.jy) + rgtZ * fp.jx;
+      fp.x = Math.max(-SHEET + 0.35, Math.min(SHEET - 0.35, fp.x + mvX * SPEED * dt));
+      fp.z = Math.max(-SHEET + 0.35, Math.min(SHEET - 0.35, fp.z + mvZ * SPEED * dt));
+
+      // Jump & gravity (works while moving and looking)
+      fp.vy += GRAV * dt;
+      fp.y += fp.vy * dt;
+      if (fp.y <= EYE) { fp.y = EYE; fp.vy = 0; fp.onGround = true; }
+
+      fpCam.position.set(fp.x, fp.y, fp.z);
+      fpCam.rotation.order = "YXZ";
+      fpCam.rotation.y = fp.yaw;
+      fpCam.rotation.x = fp.pitch;
+
+      // Water wave animation (story-engine.js formula)
+      if (fpSea) {
+        const v = fpSea.geometry.attributes.position, amp = 0.14 + state.waveBoost * 0.35;
+        for (let n = 0; n < v.count; n++) v.setZ(n, Math.sin(v.getX(n) * 0.32 + t * 2.0) * Math.cos(v.getY(n) * 0.28 + t * 1.5) * amp);
+        v.needsUpdate = true;
+        fpSea.geometry.computeVertexNormals();
+      }
+      // Drift clouds
+      for (const cl of fpClouds) { cl.position.x += cl.userData.spd * dt; if (cl.position.x > 65) cl.position.x = -65; }
+      // Sync day/night sky
+      const skyHex = state.isNight ? "#0d2542" : "#87ceeb";
+      fpSc.background.set(skyHex); fpSc.fog.color.set(skyHex);
+      fpHemi.intensity = state.isNight ? 0.55 : 1.15; fpDir.intensity = state.isNight ? 0.6 : 1.8;
+
+      fpR.render(fpSc, fpCam);
+    }
+
+    // Multi-touch Joystick (left thumb)
+    const jz = $("joy-zone"), jk = $("joy-knob"), jMax = 38;
+    function setJoy(cx, cy) {
+      const r = jz.getBoundingClientRect();
+      let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
+      const d = Math.hypot(dx, dy);
+      if (d > jMax) { dx = (dx / d) * jMax; dy = (dy / d) * jMax; }
+      jk.style.transform = `translate(${dx}px, ${dy}px)`;
+      fp.jx = dx / jMax; fp.jy = dy / jMax;
+    }
+    jz.addEventListener("pointerdown", (e) => { e.stopPropagation(); fp.joyId = e.pointerId; jz.setPointerCapture(e.pointerId); setJoy(e.clientX, e.clientY); });
+    jz.addEventListener("pointermove", (e) => { if (e.pointerId === fp.joyId) setJoy(e.clientX, e.clientY); });
+    const endJoy = (e) => { if (e.pointerId === fp.joyId) { fp.joyId = null; fp.jx = 0; fp.jy = 0; jk.style.transform = "translate(0,0)"; } };
+    jz.addEventListener("pointerup", endJoy); jz.addEventListener("pointercancel", endJoy);
+
+    // Multi-touch Jump (works simultaneously while moving/looking)
+    $("btn-jump").addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      if (fp.onGround) { fp.vy = JUMP; fp.onGround = false; }
+    });
+
+    // Multi-touch Look camera on canvas
+    const cvLook = $("fp-canvas");
+    cvLook.addEventListener("pointerdown", (e) => { fp.lookId = e.pointerId; fp.lx = e.clientX; fp.ly = e.clientY; cvLook.setPointerCapture(e.pointerId); });
+    cvLook.addEventListener("pointermove", (e) => {
+      if (e.pointerId !== fp.lookId) return;
+      fp.yaw -= (e.clientX - fp.lx) * 0.0055;
+      fp.pitch = Math.max(-1.25, Math.min(1.25, fp.pitch - (e.clientY - fp.ly) * 0.005));
+      fp.lx = e.clientX; fp.ly = e.clientY;
+    });
+    const endLook = (e) => { if (e.pointerId === fp.lookId) fp.lookId = null; };
+    cvLook.addEventListener("pointerup", endLook); cvLook.addEventListener("pointercancel", endLook);
+
+    // Fullscreen toggle (like patch.io/patch.gg)
+    $("btn-fullscreen").onclick = () => {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el);
+      } else {
+        (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
+      }
+      setTimeout(() => { resize(); resizeFP(); }, 150);
+    };
+
+    // Resize on rotate, split-screen, popup, fullscreen
+    addEventListener("resize", () => { resize(); resizeFP(); });
+    addEventListener("orientationchange", () => setTimeout(() => { resize(); resizeFP(); }, 180));
+    document.addEventListener("fullscreenchange", () => setTimeout(() => { resize(); resizeFP(); }, 120));
+
+    // Init 3D when entering PLAY
+    const origPlay = $("btn-play").onclick;
+    $("btn-play").onclick = () => { origPlay(); initFP(); resizeFP(); fp.lastT = performance.now(); };
+
     addEventListener("load", () => { resize(); sync(); requestAnimationFrame(draw); });
   </script>
 </body>
