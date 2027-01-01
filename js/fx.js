@@ -4,11 +4,7 @@
   let was = false, age = 9;
   const surf = (x, z, t) => WATER_Y + waveH(x, z, t);
   function impact(p) {
-    for (let i = 0; i < 5; i++) {
-      const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
-      m.rotation.x = -Math.PI / 2; m.position.set(p.x, p.y, p.z);
-      fpSc.add(m); rings.push({ m: m, age: -i * 0.22 });
-    }
+    addRipple(p.x, p.z, 0.14, false);
     for (let i = 0; i < 40; i++) {
       const m = new THREE.Mesh(dropGeo, new THREE.MeshBasicMaterial({ color: "#e0f2fe", transparent: true, opacity: 0.9 }));
       const a = Math.random() * 6.28, jet = i < 12, s = jet ? Math.random() * 0.4 : 0.6 + Math.random() * 1.8;

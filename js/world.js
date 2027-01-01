@@ -42,7 +42,7 @@ const LOOK_PRESETS = {
     const fp = { x:0, y:1.7, z:2.2, vy:0, yaw:0, pitch:-0.05, onGround:true, inWater:false, jumpHeld:false, swimUp:false, swimDown:false, breath:5.0, paused:false, splashOn:true, faceIdx:1, jx:0, jy:0, joyId:null, lookId:null, lx:0, ly:0, lastT:0, wasInWater:false };
     const EYE = 1.7, GRAV = -19, JUMP = 7.4, SPEED = 4.6, SHEET = 4.5, WATER_Y = -0.25;
 
-    const waveH = (x, z, t) => (Math.sin(x * 0.32 + t * 2.0) * Math.cos(-z * 0.28 + t * 1.5) + 0.35 * Math.sin((x + z) * 0.21 + t * 1.3) + 0.2 * Math.sin(x * 0.47 - z * 0.33 + t * 2.6)) / 1.35 * (0.16 + state.waveBoost * 0.38);
+    const waveH = (x, z, t) => (Math.sin(x * 0.32 + t * 2.0) * Math.cos(-z * 0.28 + t * 1.5) + 0.35 * Math.sin((x + z) * 0.21 + t * 1.3) + 0.2 * Math.sin(x * 0.47 - z * 0.33 + t * 2.6)) / 1.35 * (0.16 + state.waveBoost * 0.38) + (window.rippleH ? window.rippleH(x, z) : 0);
 
     function makeSkyEnv(renderer, night) {
       const c2 = document.createElement("canvas"); c2.width = 512; c2.height = 256;
@@ -86,7 +86,7 @@ const LOOK_PRESETS = {
       );
       rm.rotation.x = -Math.PI / 2; rm.position.set(x, y + 0.08, z);
       rm.userData = { life: 1.4, max: 1.4 };
-      fpSc.add(rm); ripples.push(rm);
+      if (window.addRipple) addRipple(x, z, 0.2, false);
       // Bigger foaming splash droplets bursting upward around player
       for (let i = 0; i < count; i++) {
         const m = new THREE.Mesh(splashGeo, splashMat);

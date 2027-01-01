@@ -36,11 +36,7 @@
 
   const rings = [], geo = new THREE.RingGeometry(0.95, 1, 72);
   function wave(x, z, from, to) {
-    for (let i = 0; i < 4; i++) {
-      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
-      m.rotation.x = -Math.PI / 2; m.position.set(x, WATER_Y, z); fpSc.add(m);
-      rings.push({ m: m, age: -i * 0.28, from: from, to: to });
-    }
+    addRipple(x, z, from > 1 ? 0.22 : 0.3, from > 1);
   }
   let ground = true, water = false, vy = 0, last = performance.now();
   (function tick(now) {
