@@ -50,10 +50,13 @@
     const gb = prop ? new THREE.Box3().setFromObject(buildPlaceableGeo(heldItem)) : boxAt(heldItem, new THREE.Vector3(), q);
     const onPiece = hit && hit.object !== fpSheet;
     const r = ray.ray.clone().applyMatrix4(fpSheet.matrixWorld.clone().invert());
-    const flat = r.direction.y < -0.01 ? r.origin.clone().addScaledVector(r.direction, (0.14 - r.origin.y) / r.direction.y) : null;
+    const feet = fpSheet.worldToLocal(new THREE.Vector3(fp.x, fp.y - EYE, fp.z)).y;
+    const level = feet > 0.4 ? feet : 0.14, upper = level > 0.4;
+    const flat = r.direction.y < -0.01 ? r.origin.clone().addScaledVector(r.direction, (level - r.origin.y) / r.direction.y) : null;
     const p = new THREE.Vector3();
     let o = onPiece ? hit.object : fpSheet;
     while (o !== fpSheet && placedMeshes.indexOf(o) < 0 && o.parent) o = o.parent;
+    if (upper && flat && hit && flat.distanceTo(r.origin) < hit.distance) o = fpSheet;
     if (o === fpSheet || !o.userData.l) {
       if (!flat || flat.distanceTo(r.origin) > 10) return;
       const x = Math.round(flat.x / 1.8) * 1.8, z = Math.round(flat.z / 1.8) * 1.8;
@@ -61,7 +64,8 @@
       if (outside && prop) return;
       const wall = !prop && window.buildMode === "wall";
       const low = !wall && !prop && (window.tilt === 2 || (window.tilt === 0 && outside && heldItem === "boards"));
-      p.set(x, low ? 0.14 - gb.max.y : 0.14 - gb.min.y, z);
+      const flush = low || (upper && !wall && !prop && window.tilt === 0);
+      p.set(x, flush ? level - gb.max.y : level - gb.min.y, z);
       if (wall) {
         const a = Math.abs(Math.sin(e.y)) > 0.5 ? "x" : "z";
         p[a] = Math.round((flat[a] - 0.9) / 1.8) * 1.8 + 0.9;
