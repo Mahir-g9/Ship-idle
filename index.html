@@ -74,7 +74,7 @@
 <body>
   <canvas id="world-canvas"></canvas>
   <main id="launch-screen">
-    <div class="launch-top"><span class="version-badge" id="launch-version">v0.0.8</span></div>
+    <div class="launch-top"><span class="version-badge" id="launch-version">v0.0.9</span></div>
     <div class="launch-center">
       <svg class="svg-logo" viewBox="0 0 380 185" xmlns="http://www.w3.org/2000/svg" aria-label="Ship Idle">
         <defs>
@@ -184,7 +184,7 @@
   <div id="toast"></div>
 
   <script>
-    const APP_VERSION = "v0.0.8";
+    const APP_VERSION = "v0.0.9";
     const IS_DEV_BUILD = true;
     const state = { screen:"launch", soundOn:true, isNight:false, godMode:false, freeBuild:false, waveBoost:0 };
     const $ = (id) => document.getElementById(id);
@@ -206,8 +206,8 @@
       $("cheat-free").classList.toggle("active", state.freeBuild);
     }
     $("btn-play").onclick = () => { state.screen = "game"; sync(); };
-    $("btn-back").onclick = () => { state.screen = "launch"; sync(); };
-    $("btn-settings").onclick = () => $("modal-settings").classList.remove("hidden");
+    if ($("btn-back")) $("btn-back").onclick = () => { state.screen = "launch"; sync(); };
+    if ($("btn-settings")) $("btn-settings").onclick = () => $("modal-settings").classList.remove("hidden");
     $("close-settings").onclick = () => $("modal-settings").classList.add("hidden");
     $("btn-open-cheats").onclick = () => { $("modal-settings").classList.add("hidden"); $("modal-cheats").classList.remove("hidden"); };
     $("close-cheats").onclick = () => $("modal-cheats").classList.add("hidden");
@@ -260,10 +260,10 @@
     }
     addEventListener("resize", resize);
     
-    // === 1st-Person Engine v0.0.8 (water reflections, raft physics, splash gravity, breath, pause) ===
+    // === 1st-Person Engine v0.0.9 (water reflections, raft physics, splash gravity, breath, pause) ===
     const FACE_STEPS = [2, 4, 8, 16]; // 2x2=4 (min), 4x4=16, 8x8=64, 16x16=256 faces per square unit
     let fpInit = false, fpR, fpSc, fpCam, fpSea, fpSheet, fpRim, fpClouds = [], fpHemi, fpDir, fpEnv;
-    const splashes = [], splashGeo = new THREE.SphereGeometry(0.08, 6, 6), splashMat = new THREE.MeshBasicMaterial({ color:"#e0f2fe", transparent:true, opacity:0.85 });
+    const splashes = []; let splashGeo = null, splashMat = null;
     const fp = { x:0, y:1.7, z:2.2, vy:0, yaw:0, pitch:-0.05, onGround:true, inWater:false, jumpHeld:false, breath:5.0, paused:false, splashOn:true, faceIdx:1, jx:0, jy:0, joyId:null, lookId:null, lx:0, ly:0, lastT:0, wasInWater:false };
     const EYE = 1.7, GRAV = -19, JUMP = 7.4, SPEED = 4.6, SHEET = 4.5, WATER_Y = -0.25;
 
@@ -301,7 +301,7 @@
 
     function initFP() {
       if (fpInit || typeof THREE === "undefined") return;
-      fpInit = true;
+      fpInit = true; splashGeo = new THREE.SphereGeometry(0.08, 6, 6); splashMat = new THREE.MeshBasicMaterial({ color:"#e0f2fe", transparent:true, opacity:0.85 });
       fpR = new THREE.WebGLRenderer({ canvas: $("fp-canvas"), antialias: true });
       fpR.shadowMap.enabled = true; fpR.shadowMap.type = THREE.PCFSoftShadowMap;
       fpR.toneMapping = THREE.ACESFilmicToneMapping;
