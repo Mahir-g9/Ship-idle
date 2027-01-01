@@ -35,30 +35,27 @@ function updateResourceUI() {
 function updateHotbarUI() {
   const bar = $("inv-slots"); if (!bar) return;
   bar.innerHTML = "";
-  const slots = [
-    ["boards", "Board", "🪵"],
-    ["stairs", "Stair", "🪜"],
-    ["metal", "Metal", "🔩"],
-    ["copper", "Copper", "🥉"]
-  ];
-  let shown = 0;
-  for (const [k, label, icon] of slots) {
-    const qty = inv[k] || 0;
-    if (qty <= 0) continue;
-    shown++;
+  bar.classList.remove("hidden");
+  const owned = [["boards","Board"],["stairs","Stair"],["metal","Metal"],["copper","Copper"],["money","Money"]].filter(([k]) => (inv[k] || 0) > 0);
+  for (let i = 0; i < 4; i++) {
     const b = document.createElement("button");
-    b.className = "inv-slot" + (heldItem === k ? " active" : "");
-    b.innerHTML = `<span class="inv-ic">${svgIcon(k)}</span><span class="inv-qt">${qty > 0 ? qty : ""}</span>`;
-    b.onclick = (e) => {
-      e.stopPropagation();
-      if (qty <= 0) return toast(`No ${label}s yet`);
-      if (k !== "boards" && k !== "stairs") return toast(`${label}: ${qty}/${MAX_STACK}`);
-      heldItem = heldItem === k ? null : k;
-      updateHotbarUI(); updateHeldVisual();
-    };
+    const entry = owned[i];
+    if (entry) {
+      const [k, label] = entry, qty = inv[k] || 0;
+      b.className = "inv-slot" + (heldItem === k ? " active" : "");
+      b.innerHTML = `<span class="inv-ic">${svgIcon(k)}</span><span class="inv-qt">${qty}</span>`;
+      b.onclick = (e) => {
+        e.stopPropagation();
+        if (k !== "boards" && k !== "stairs") return toast(`${label}: ${qty}/${MAX_STACK}`);
+        heldItem = heldItem === k ? null : k;
+        updateHotbarUI(); updateHeldVisual();
+      };
+    } else {
+      b.className = "inv-slot empty";
+      b.onclick = (e) => e.stopPropagation();
+    }
     bar.appendChild(b);
   }
-  bar.classList.toggle("hidden", shown === 0);
   const pb = $("btn-place");
   if (pb) pb.classList.toggle("hidden", !heldItem || (inv[heldItem] || 0) <= 0);
   renderFullInv();
@@ -67,24 +64,28 @@ function updateHotbarUI() {
 function renderFullInv() {
   const box = $("full-inv-grid"); if (!box) return;
   box.innerHTML = "";
-  const all = [["boards","Board","🪵"],["stairs","Stair","🪜"],["metal","Metal","🔩"],["copper","Copper","🥉"],["money","Money","💰"]];
-  let cnt = 0;
-  for (const [k, name, icon] of all) {
-    const qty = inv[k] || 0;
-    if (qty <= 0) continue;
-    cnt++;
+  const owned = [["boards","Board"],["stairs","Stair"],["metal","Metal"],["copper","Copper"],["money","Money"]].filter(([k]) => (inv[k] || 0) > 0);
+  for (let i = 0; i < 12; i++) {
     const c = document.createElement("div");
-    c.className = "full-inv-item";
-    c.innerHTML = `<div class="full-inv-top">${svgIcon(k)}<span>${name}</span></div><div class="setting-sub">${qty} / ${MAX_STACK}</div>`;
-    c.onclick = () => {
-      if ((k === "boards" || k === "stairs") && qty > 0) {
-        heldItem = k; updateHotbarUI(); updateHeldVisual();
-        $("modal-inv").classList.add("hidden");
-      }
-    };
+    const entry = owned[i];
+    if (entry) {
+      const [k, name] = entry, qty = inv[k] || 0;
+      c.className = "full-inv-item" + (heldItem === k ? " active" : "");
+      c.innerHTML = `<span class="inv-ic">${svgIcon(k)}</span><span class="inv-qt">${qty}</span>`;
+      c.title = `${name} (${qty}/${MAX_STACK})`;
+      c.onclick = () => {
+        if (k === "boards" || k === "stairs") {
+          heldItem = k; updateHotbarUI(); updateHeldVisual();
+          $("modal-inv").classList.add("hidden");
+        } else {
+          toast(`${name}: ${qty}/${MAX_STACK}`);
+        }
+      };
+    } else {
+      c.className = "full-inv-item empty";
+    }
     box.appendChild(c);
   }
-  if (cnt === 0) box.innerHTML = `<div class="setting-sub" style="grid-column:1/-1;text-align:center;padding:10px 0">Empty — collect drifting wood in the sea!</div>`;
 }
 
 function buildPlaceableGeo(kind) {
