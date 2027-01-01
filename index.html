@@ -40,7 +40,7 @@
     #toast { position:fixed; top:68px; left:50%; transform:translateX(-50%); z-index:40; background:rgba(7,25,45,.92); color:#fff3c4; border:1px solid rgba(255,240,194,.35); border-radius:999px; padding:7px 15px; font-size:12px; font-weight:800; opacity:0; pointer-events:none; transition:opacity .18s ease; }
     #toast.show { opacity:1; }
   
-    #fp-canvas { position:fixed; inset:0; width:100%; height:100%; display:block; z-index:1; touch-action:none; }
+    #fp-canvas { position:fixed; inset:0; width:100%; height:100%; display:block; z-index:1; touch-action:none; pointer-events:auto; }
     #crosshair { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:4; pointer-events:none; font-size:26px; font-weight:700; color:rgba(255,255,255,.92); text-shadow:0 1px 4px rgba(0,0,0,.6); line-height:1; }
     .game-top-right { display:flex; align-items:center; gap:8px; pointer-events:auto; }
     #joy-zone { position:fixed; left:max(20px,env(safe-area-inset-left)); bottom:max(24px,env(safe-area-inset-bottom)); width:124px; height:124px; border-radius:50%; background:rgba(255,255,255,.18); border:2px solid rgba(255,255,255,.45); backdrop-filter:blur(4px); z-index:5; pointer-events:auto; touch-action:none; display:flex; align-items:center; justify-content:center; }
@@ -59,7 +59,7 @@
 <body>
   <canvas id="world-canvas"></canvas>
   <main id="launch-screen">
-    <div class="launch-top"><span class="version-badge" id="launch-version">v0.0.5</span></div>
+    <div class="launch-top"><span class="version-badge" id="launch-version">v0.0.6</span></div>
     <div class="launch-center">
       <svg class="svg-logo" viewBox="0 0 380 185" xmlns="http://www.w3.org/2000/svg" aria-label="Ship Idle">
         <defs>
@@ -145,7 +145,7 @@
   <div id="toast"></div>
 
   <script>
-    const APP_VERSION = "v0.0.5";
+    const APP_VERSION = "v0.0.6";
     const IS_DEV_BUILD = true;
     const state = { screen:"launch", soundOn:true, isNight:false, godMode:false, freeBuild:false, waveBoost:0 };
     const $ = (id) => document.getElementById(id);
