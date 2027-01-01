@@ -36,7 +36,7 @@ function updateHotbarUI() {
   const bar = $("inv-slots"); if (!bar) return;
   bar.innerHTML = "";
   bar.classList.remove("hidden");
-  const owned = [["rod","Fishing Rod"],["stairs","Stair"]].filter(([k]) => (inv[k] || 0) > 0);
+  const owned = [["rod","Fishing Rod"],["boards","Wood"],["stairs","Stair"]].filter(([k]) => (inv[k] || 0) > 0).concat(window.propList ? window.propList() : []);
   for (let i = 0; i < 4; i++) {
     const b = document.createElement("button");
     const entry = owned[i];
@@ -46,7 +46,7 @@ function updateHotbarUI() {
       b.innerHTML = `<span class="inv-ic">${svgIcon(k)}</span><span class="inv-qt">${qty}</span>`;
       b.onclick = (e) => {
         e.stopPropagation();
-        if (k !== "boards" && k !== "stairs" && k !== "rod") return toast(`${label}: ${qty}/${MAX_STACK}`);
+        if (k !== "boards" && k !== "stairs" && k !== "rod" && !window.isProp(k)) return toast(`${label}: ${qty}/${MAX_STACK}`);
         heldItem = heldItem === k ? null : k;
         updateHotbarUI(); updateHeldVisual();
       };
@@ -66,7 +66,7 @@ function updateHotbarUI() {
 function renderFullInv() {
   const box = $("full-inv-grid"); if (!box) return;
   box.innerHTML = "";
-  const owned = [["rod","Fishing Rod"],["stairs","Stair"]].filter(([k]) => (inv[k] || 0) > 0);
+  const owned = [["rod","Fishing Rod"],["boards","Wood"],["stairs","Stair"]].filter(([k]) => (inv[k] || 0) > 0).concat(window.propList ? window.propList() : []);
   for (let i = 0; i < 12; i++) {
     const c = document.createElement("div");
     const entry = owned[i];
@@ -76,7 +76,7 @@ function renderFullInv() {
       c.innerHTML = `<span class="inv-ic">${svgIcon(k)}</span><span class="inv-qt">${qty}</span>`;
       c.title = `${name} (${qty}/${MAX_STACK})`;
       c.onclick = () => {
-        if (k === "boards" || k === "stairs" || k === "rod") {
+        if (k === "boards" || k === "stairs" || k === "rod" || window.isProp(k)) {
           heldItem = k; updateHotbarUI(); updateHeldVisual();
           $("modal-inv").classList.add("hidden");
         } else {

@@ -79,6 +79,6 @@
         for (const o of set) if (b.intersectsBox(boxes.get(o))) { set.add(m); more = true; break; }
       });
     }
-    placedMeshes.forEach(m => { if (set.has(m)) m.userData.loose = false; else move(m, dt, t); });
+    placedMeshes.forEach(m => { if (m.userData.l || set.has(m)) { m.userData.loose = false; m.userData.glued = true; } else move(m, dt, t); });
   })(last);
 })();

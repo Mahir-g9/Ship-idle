@@ -2,74 +2,117 @@
   const KEY = "shipidle-spots";
   let spots = {};
   try { spots = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
-  const ray = new THREE.Raycaster();
-  function aim() {
-    fpCam.updateMatrixWorld();
-    ray.setFromCamera({ x: 0, y: 0 }, fpCam); ray.far = 8;
-    const hits = ray.intersectObject(fpSheet, false).concat(ray.intersectObjects(placedMeshes, true));
-    return hits.sort((a, b) => a.distance - b.distance)[0];
-  }
-  const old = tickGameplay;
-  tickGameplay = function (dt, t) {
-    old(dt, t);
-    if (!ghostMesh || !heldItem || !fpSheet) return;
-    const hit = aim();
-    if (!hit) return;
-    const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
-    const h = heldItem === "stairs" ? 0.14 : 0.08, p = ghostMesh.position;
-    let o = hit.object;
-    while (o.parent && o !== fpSheet && placedMeshes.indexOf(o) < 0) o = o.parent;
-    if (o === fpSheet) p.set(Math.round(hit.point.x / 1.8) * 1.8, hit.point.y + h, Math.round(hit.point.z / 1.8) * 1.8);
-    else {
-      const b = new THREE.Box3().setFromObject(o);
-      p.copy(o.position);
-      if (n.y > 0.5) p.y = b.max.y + h;
-      else if (n.y < -0.5) p.y = b.min.y - h;
-      else if (Math.abs(n.x) > Math.abs(n.z)) p.x += Math.sign(n.x) * 1.8;
-      else p.z += Math.sign(n.z) * 1.8;
-    }
-    if (fp.pitch <= 0.14) ghostMesh.rotation.set(0, Math.round(fp.yaw / (Math.PI / 2)) * (Math.PI / 2), 0, "YXZ");
-  };
+  window.isProp = k => /^(Lantern|Motor|Bunk|Turret)\d$/.test(k || "");
+  const owned = () => [["Lantern", Math.min(game.lanterns, 2)], ["Motor", Math.min(game.motors, 1)], ["Bunk", Math.min(game.bunks, 2)], ["Turret", Math.min(game.turrets, 2)]]
+    .reduce((a, x) => a.concat(Array.from({ length: x[1] }, (_, i) => [x[0] + i, x[0]])), []);
+  const icon = d => '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#ffd45e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
+  const art = { Lantern: "M9 4h6M8 8h8l-1 11H9z", Motor: "M7 5h10v7H7zM12 12v5M7 20l5-3 5 3", Bunk: "M3 6v13M3 15h18v4M7 11h14v4", Turret: "M5 20h14M8 20v-5h8v5M12 15v-3l8-6" };
+  Object.keys(art).forEach(n => { ICONS[n + "0"] = ICONS[n + "1"] = icon(art[n]); });
+  window.propList = () => owned().filter(x => !spots[x[0]]).map(x => { inv[x[0]] = 1; return x; });
 
-  const NAMES = () => [].concat(
-    Array.from({ length: Math.min(game.lanterns, 2) }, (_, i) => ["Lantern", i]),
-    game.motors > 0 ? [["Motor", 0]] : [],
-    Array.from({ length: Math.min(game.bunks, 2) }, (_, i) => ["Bunk", i]),
-    Array.from({ length: Math.min(game.turrets, 2) }, (_, i) => ["Turret", i]));
-  const bar = document.createElement("div"); bar.id = "build-bar";
-  document.getElementById("game-screen").appendChild(bar);
   const rebuild = rebuildDeckProps;
   rebuildDeckProps = function () {
     rebuild();
-    bar.innerHTML = "";
-    NAMES().forEach((item, i) => {
-      const m = deckProps[i], key = item[0] + item[1], s = spots[key];
+    owned().forEach((x, i) => {
+      const m = deckProps[i], s = spots[x[0]];
       if (!m) return;
-      if (s) { m.position.x = s[0]; m.position.z = s[1]; m.visible = true; return; }
-      m.visible = false; m.position.x = 999;
-      const b = document.createElement("button");
-      b.textContent = "Place " + item[0];
-      b.onclick = e => {
-        e.stopPropagation();
-        const hit = aim();
-        if (!hit || hit.object !== fpSheet) return toast("Aim at an empty spot on the raft");
-        spots[key] = [hit.point.x, hit.point.z];
-        try { localStorage.setItem(KEY, JSON.stringify(spots)); } catch (x) {}
-        rebuildDeckProps(); toast(item[0] + " placed");
-      };
-      bar.appendChild(b);
+      m.visible = !!s;
+      if (s) { m.position.x = s[0]; m.position.z = s[1]; } else m.position.x = 999;
     });
   };
-  if (fpSheet) rebuildDeckProps();
+  const geo = buildPlaceableGeo;
+  buildPlaceableGeo = function (kind) {
+    if (!isProp(kind)) return geo(kind);
+    const m = deckProps[owned().findIndex(x => x[0] === kind)];
+    const c = m ? m.clone() : geo("boards");
+    c.visible = true; c.position.set(0, 0, 0);
+    return c;
+  };
 
-  const render = renderFullInv;
-  renderFullInv = function () {
-    render();
-    const grid = document.getElementById("full-inv-grid");
-    let box = document.getElementById("raft-items");
-    if (!box) { box = document.createElement("div"); box.id = "raft-items"; grid.after(box); }
-    const list = [["Lantern", game.lanterns], ["Motor", game.motors], ["Bunk", game.bunks], ["Turret", game.turrets], ["Reinforce", Math.round(breakResist / 0.25)]].filter(x => x[1] > 0);
-    box.innerHTML = "<b>You own</b>" + (list.length ? list.map(x => "<span>" + x[0] + " x" + x[1] + "</span>").join("") : "<span>Nothing yet</span>");
+  const cache = {}, ray = new THREE.Raycaster(), one = new THREE.Vector3(1, 1, 1);
+  const base = k => cache[k] || (cache[k] = new THREE.Box3().setFromObject(geo(k)));
+  const boxAt = (k, p, q) => base(k).clone().applyMatrix4(new THREE.Matrix4().compose(p, q, one));
+  const kindOf = m => m.isGroup ? "stairs" : "boards";
+  let snapped = false;
+  function aim() {
+    fpSheet.updateMatrixWorld(); fpCam.updateMatrixWorld();
+    ray.setFromCamera({ x: 0, y: 0 }, fpCam); ray.far = 9;
+    const hits = ray.intersectObject(fpSheet, false).concat(ray.intersectObjects(placedMeshes, true));
+    return hits.sort((a, b) => a.distance - b.distance)[0];
+  }
+  function ghost() {
+    snapped = false;
+    const hit = aim();
+    if (!hit) return;
+    const prop = isProp(heldItem);
+    const e = new THREE.Euler(prop || fp.pitch <= 0.14 ? 0 : calcPlaceAngle(), Math.round(fp.yaw / (Math.PI / 2)) * (Math.PI / 2), 0, "YXZ");
+    const q = new THREE.Quaternion().setFromEuler(e);
+    const gb = prop ? new THREE.Box3().setFromObject(buildPlaceableGeo(heldItem)) : boxAt(heldItem, new THREE.Vector3(), q);
+    const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).applyQuaternion(fpSheet.quaternion.clone().invert());
+    const p = new THREE.Vector3();
+    let o = hit.object;
+    while (o !== fpSheet && placedMeshes.indexOf(o) < 0 && o.parent) o = o.parent;
+    if (o === fpSheet || !o.userData.l) {
+      const h = fpSheet.worldToLocal(hit.point.clone());
+      p.set(Math.round(h.x / 0.9) * 0.9, 0.14 - gb.min.y, Math.round(h.z / 0.9) * 0.9);
+    } else {
+      if (prop) return;
+      const b = boxAt(kindOf(o), o.userData.l.p, o.userData.l.q), c = b.getCenter(new THREE.Vector3()), gc = gb.getCenter(new THREE.Vector3());
+      p.set(c.x - gc.x, b.max.y - gb.max.y, c.z - gc.z);
+      if (n.y > 0.6) p.y = b.max.y - gb.min.y;
+      else if (n.y < -0.6) p.y = b.min.y - gb.max.y;
+      else if (Math.abs(n.x) > Math.abs(n.z)) p.x = n.x > 0 ? b.max.x - gb.min.x : b.min.x - gb.max.x;
+      else p.z = n.z > 0 ? b.max.z - gb.min.z : b.min.z - gb.max.z;
+    }
+    ghostMesh.userData.l = { p: p.clone(), q: q };
+    ghostMesh.position.copy(p).applyMatrix4(fpSheet.matrixWorld);
+    ghostMesh.quaternion.copy(fpSheet.quaternion).multiply(q);
+    snapped = true;
+  }
+
+  const place = placeHeld;
+  placeHeld = function () {
+    if (!ghostMesh || !heldItem) return;
+    const l = snapped ? ghostMesh.userData.l : null;
+    if (isProp(heldItem)) {
+      if (!l) return toast("Aim at the raft");
+      spots[heldItem] = [l.p.x, l.p.z];
+      try { localStorage.setItem(KEY, JSON.stringify(spots)); } catch (e) {}
+      inv[heldItem] = 0; heldItem = null;
+      updateHeldVisual(); rebuildDeckProps(); updateHotbarUI();
+      return toast("Placed!");
+    }
+    const count = placedMeshes.length;
+    place();
+    if (l && placedMeshes.length > count) placedMeshes[placedMeshes.length - 1].userData.l = { p: l.p.clone(), q: l.q.clone() };
+  };
+
+  const old = tickGameplay;
+  tickGameplay = function (dt, t) {
+    old(dt, t);
+    if (!fpSheet) return;
+    fpSheet.updateMatrixWorld();
+    const inverse = fpSheet.quaternion.clone().invert();
+    placedMeshes.forEach(m => {
+      const u = m.userData;
+      if (!u.l && u.glued) u.l = { p: fpSheet.worldToLocal(m.position.clone()), q: inverse.clone().multiply(m.quaternion) };
+      if (!u.l) return;
+      m.position.copy(u.l.p).applyMatrix4(fpSheet.matrixWorld);
+      m.quaternion.copy(fpSheet.quaternion).multiply(u.l.q);
+    });
+    if (ghostMesh && heldItem) {
+      ghost();
+      if (isProp(heldItem)) document.getElementById("btn-place").classList.remove("hidden");
+    }
+    const feet = fp.y - EYE;
+    let floor = -99;
+    placedMeshes.forEach(m => (m.isGroup ? m.children : [m]).forEach(s => {
+      const b = new THREE.Box3().setFromObject(s);
+      if (fp.x > b.min.x - 0.15 && fp.x < b.max.x + 0.15 && fp.z > b.min.z - 0.15 && fp.z < b.max.z + 0.15 && b.max.y <= feet + 0.45) floor = Math.max(floor, b.max.y);
+    }));
+    if (fp.vy <= 0 && feet <= floor + 0.08) { fp.y = floor + EYE; fp.vy = 0; fp.onGround = true; }
   };
   document.getElementById("btn-inv-more").addEventListener("click", () => renderFullInv());
+  if (fpSheet) rebuildDeckProps();
+  updateHotbarUI();
 })();
