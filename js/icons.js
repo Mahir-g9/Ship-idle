@@ -1,0 +1,14 @@
+// === Crisp Custom SVG Icon Library v1.1.0 ===
+const ICONS = {
+  boards: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none"><rect x="2" y="7" width="20" height="10" rx="2" fill="#b87c45" stroke="#4a2b12" stroke-width="1.8"/><line x1="2" y1="12" x2="22" y2="12" stroke="#6b3e1b" stroke-width="1.3"/><circle cx="5.5" cy="9.5" r="1" fill="#3a200c"/><circle cx="18.5" cy="14.5" r="1" fill="#3a200c"/></svg>`,
+  stairs: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M3 19h18v-3h-4v-4h-4V8H9V5H3v14z" fill="#c48a52" stroke="#4a2b12" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+  metal:  `<svg viewBox="0 0 24 24" width="22" height="22" fill="none"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="#94a3b8" stroke="#334155" stroke-width="1.8"/><circle cx="6.5" cy="7.5" r="1.2" fill="#334155"/><circle cx="17.5" cy="7.5" r="1.2" fill="#334155"/><circle cx="6.5" cy="16.5" r="1.2" fill="#334155"/><circle cx="17.5" cy="16.5" r="1.2" fill="#334155"/><line x1="5" y1="12" x2="19" y2="12" stroke="#e2e8f0" stroke-width="1.5" opacity=".7"/></svg>`,
+  copper: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none"><polygon points="6,7 18,7 21,17 3,17" fill="#d97745" stroke="#5c2a12" stroke-width="1.8" stroke-linejoin="round"/><line x1="8" y1="10" x2="16" y2="10" stroke="#ffd2b0" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+  money:  `<svg viewBox="0 0 24 24" width="22" height="22" fill="none"><circle cx="12" cy="12" r="9" fill="#fbbf24" stroke="#78350f" stroke-width="1.8"/><circle cx="12" cy="12" r="6" stroke="#fef3c7" stroke-width="1.2" opacity=".8"/><path d="M12 8v8M9.5 10.5h5M9.5 13.5c0 1.6 5 1.6 5 0" stroke="#78350f" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+  fire:   `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>`,
+  up:     `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>`,
+  down:   `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
+  upgrade:`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/></svg>`,
+  more:   `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>`
+};
+const svgIcon = (name) => ICONS[name] || "";

@@ -26,7 +26,7 @@ function updateResourceUI() {
     if ((inv[k] || 0) > 0) {
       const d = document.createElement("div");
       d.className = "res-chip";
-      d.textContent = `${icon} ${label}: ${inv[k]}`;
+      d.innerHTML = `${svgIcon(k)}<span>${label}: ${inv[k]}</span>`;
       box.appendChild(d);
     }
   }
@@ -45,7 +45,7 @@ function updateHotbarUI() {
     const qty = inv[k] || 0;
     const b = document.createElement("button");
     b.className = "inv-slot" + (heldItem === k ? " active" : "");
-    b.innerHTML = `<span class="inv-ic">${icon}</span><span class="inv-qt">${qty > 0 ? qty : ""}</span>`;
+    b.innerHTML = `<span class="inv-ic">${svgIcon(k)}</span><span class="inv-qt">${qty > 0 ? qty : ""}</span>`;
     b.onclick = (e) => {
       e.stopPropagation();
       if (qty <= 0) return toast(`No ${label}s yet`);
@@ -68,7 +68,7 @@ function renderFullInv() {
     const qty = inv[k] || 0;
     const c = document.createElement("div");
     c.className = "full-inv-item";
-    c.innerHTML = `<div>${icon} ${name}</div><div class="setting-sub">${qty} / ${MAX_STACK}</div>`;
+    c.innerHTML = `<div class="full-inv-top">${svgIcon(k)}<span>${name}</span></div><div class="setting-sub">${qty} / ${MAX_STACK}</div>`;
     c.onclick = () => {
       if ((k === "boards" || k === "stairs") && qty > 0) {
         heldItem = k; updateHotbarUI(); updateHeldVisual();
