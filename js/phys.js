@@ -69,7 +69,7 @@
     const set = new Set(), boxes = new Map(placedMeshes.map(m => [m, new THREE.Box3().setFromObject(m)]));
     placedMeshes.forEach(m => {
       const b = boxes.get(m), p = m.position;
-      if (Math.abs(p.x) <= SHEET + 0.9 && Math.abs(p.z) <= SHEET + 0.9 && Math.abs(b.min.y - deckTop(p.x, p.z)) < 0.3) set.add(m);
+      if (Math.abs(p.x) <= SHEET + 1.0 && Math.abs(p.z) <= SHEET + 1.0 && Math.abs(b.min.y - deckTop(p.x, p.z)) < 0.3) set.add(m);
     });
     for (let more = true; more;) {
       more = false;

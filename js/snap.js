@@ -43,19 +43,25 @@
   function ghost() {
     snapped = false;
     const hit = aim();
-    if (!hit) return;
+    
     const prop = isProp(heldItem);
     const e = new THREE.Euler(prop || fp.pitch <= 0.14 ? 0 : calcPlaceAngle(), Math.round(fp.yaw / (Math.PI / 2)) * (Math.PI / 2), 0, "YXZ");
     const q = new THREE.Quaternion().setFromEuler(e);
     const gb = prop ? new THREE.Box3().setFromObject(buildPlaceableGeo(heldItem)) : boxAt(heldItem, new THREE.Vector3(), q);
-    const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).applyQuaternion(fpSheet.quaternion.clone().invert());
+    const onPiece = hit && hit.object !== fpSheet;
+    const r = ray.ray.clone().applyMatrix4(fpSheet.matrixWorld.clone().invert());
+    const flat = r.direction.y < -0.01 ? r.origin.clone().addScaledVector(r.direction, (0.14 - r.origin.y) / r.direction.y) : null;
     const p = new THREE.Vector3();
-    let o = hit.object;
+    let o = onPiece ? hit.object : fpSheet;
     while (o !== fpSheet && placedMeshes.indexOf(o) < 0 && o.parent) o = o.parent;
     if (o === fpSheet || !o.userData.l) {
-      const h = fpSheet.worldToLocal(hit.point.clone());
-      p.set(Math.round(h.x / 0.9) * 0.9, 0.14 - gb.min.y, Math.round(h.z / 0.9) * 0.9);
+      if (!flat || flat.distanceTo(r.origin) > 10) return;
+      const x = Math.round(flat.x / 1.8) * 1.8, z = Math.round(flat.z / 1.8) * 1.8;
+      const outside = Math.abs(x) > SHEET || Math.abs(z) > SHEET;
+      if (outside && prop) return;
+      p.set(x, outside && heldItem === "boards" ? 0.14 - gb.max.y : 0.14 - gb.min.y, z);
     } else {
+      const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).applyQuaternion(fpSheet.quaternion.clone().invert());
       if (prop) return;
       const b = boxAt(kindOf(o), o.userData.l.p, o.userData.l.q), c = b.getCenter(new THREE.Vector3()), gc = gb.getCenter(new THREE.Vector3());
       p.set(c.x - gc.x, b.max.y - gb.max.y, c.z - gc.z);
@@ -115,4 +121,29 @@
   document.getElementById("btn-inv-more").addEventListener("click", () => renderFullInv());
   if (fpSheet) rebuildDeckProps();
   updateHotbarUI();
+})();
+
+;(function tidyRaft() {
+  ["hull-fill", "hull-txt"].forEach(id => {
+    const e = document.getElementById(id);
+    if (e) (id === "hull-fill" ? e.parentElement : e).style.display = "none";
+  });
+  const KEY = "shipidle-tidy";
+  try { if (localStorage.getItem(KEY)) return; } catch (e) { return; }
+  const timer = setInterval(() => {
+    if (state.screen === "launch" || !placedMeshes.every(m => m.userData.l)) return;
+    clearInterval(timer);
+    const seen = [];
+    placedMeshes.slice().forEach(m => {
+      const l = m.userData.l;
+      if (m.isGroup || l.p.y > 0.4 || new THREE.Vector3(0, 1, 0).applyQuaternion(l.q).y < 0.95) return;
+      l.p.x = Math.round(l.p.x / 1.8) * 1.8; l.p.z = Math.round(l.p.z / 1.8) * 1.8;
+      l.p.y = Math.abs(l.p.x) > SHEET || Math.abs(l.p.z) > SHEET ? 0.06 : 0.22;
+      l.q.setFromEuler(new THREE.Euler(0, 0, 0));
+      const key = l.p.x.toFixed(1) + "," + l.p.z.toFixed(1);
+      if (seen.indexOf(key) < 0) return seen.push(key);
+      fpSc.remove(m); placedMeshes.splice(placedMeshes.indexOf(m), 1); addInv("boards", 1);
+    });
+    localStorage.setItem(KEY, "1");
+  }, 700);
 })();

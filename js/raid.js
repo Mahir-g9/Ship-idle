@@ -84,7 +84,7 @@
     red.style.opacity = shake > 0 ? shake * 2 : 0;
     if (!active) {
       wait -= dt;
-      chip.textContent = "Night " + save.night + " in " + Math.ceil(wait) + "s · tap to fight";
+      chip.textContent = "Night " + save.night + " in " + Math.ceil(wait) + "s · Raft " + Math.round(game.hull) + "%";
       if (wait <= 0) start();
       return;
     }
@@ -105,6 +105,6 @@
     if (!active) return;
     gun -= dt;
     if (game.turrets > 0 && gun <= 0 && sharks.length) { gun = 2; sound(320, 0.15); hurt(sharks[0], 8 * Math.min(game.turrets, 2)); }
-    if (active) chip.textContent = "Night " + save.night + " · " + sharks.map(s => "Shark " + Math.max(0, Math.round(s.hp / s.max * 100)) + "%").join(" · ");
+    if (active) chip.textContent = "Raft " + Math.round(game.hull) + "% · " + sharks.map(s => "Shark " + Math.max(0, Math.round(s.hp / s.max * 100)) + "%").join(" · ");
   }, 33);
 })();
