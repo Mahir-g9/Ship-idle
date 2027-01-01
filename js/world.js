@@ -22,7 +22,7 @@ const LOOK_PRESETS = {
 // === 1st-Person Engine v0.1.0 (water reflections, raft physics, splash gravity, breath, pause) ===
     const FACE_STEPS = [2, 4, 8, 16]; // 2x2=4 (min), 4x4=16, 8x8=64, 16x16=256 faces per square unit
     let fpInit = false, fpR, fpSc, fpCam, fpSea, fpSheet, fpRim, fpClouds = [], fpHemi, fpDir, fpEnv;
-    const splashes = []; let splashGeo = null, splashMat = null;
+    const splashes = [], ripples = []; let splashGeo = null, splashMat = null;
     const fp = { x:0, y:1.7, z:2.2, vy:0, yaw:0, pitch:-0.05, onGround:true, inWater:false, jumpHeld:false, swimUp:false, swimDown:false, breath:5.0, paused:false, splashOn:true, faceIdx:1, jx:0, jy:0, joyId:null, lookId:null, lx:0, ly:0, lastT:0, wasInWater:false };
     const EYE = 1.7, GRAV = -19, JUMP = 7.4, SPEED = 4.6, SHEET = 4.5, WATER_Y = -0.25;
 
@@ -49,18 +49,29 @@ const LOOK_PRESETS = {
 
     function spawnSplashes(x, y, z, count) {
       if (!fp.splashOn || !fpSc) return;
+      state.waveBoost = Math.max(state.waveBoost, 0.45);
+      // Expanding surface ripple ring
+      const rm = new THREE.Mesh(
+        new THREE.RingGeometry(0.35, 0.72, 28),
+        new THREE.MeshBasicMaterial({ color:"#e0f2fe", transparent:true, opacity:0.85, side:THREE.DoubleSide, depthWrite:false })
+      );
+      rm.rotation.x = -Math.PI / 2; rm.position.set(x, y + 0.08, z);
+      rm.userData = { life: 1.4, max: 1.4 };
+      fpSc.add(rm); ripples.push(rm);
+      // Bigger foaming splash droplets bursting upward around player
       for (let i = 0; i < count; i++) {
         const m = new THREE.Mesh(splashGeo, splashMat);
-        m.position.set(x + (Math.random() - 0.5) * 0.6, y, z + (Math.random() - 0.5) * 0.6);
-        const a = Math.random() * Math.PI * 2, sp = 1.6 + Math.random() * 2.8;
-        m.userData = { vx: Math.cos(a) * sp, vy: 2.8 + Math.random() * 3.2, vz: Math.sin(a) * sp, life: 1.5 };
+        const a = (i / count) * Math.PI * 2 + Math.random() * 0.4;
+        const sp = 1.8 + Math.random() * 3.4;
+        m.position.set(x + Math.cos(a) * 0.7, y + 0.25, z + Math.sin(a) * 0.7);
+        m.userData = { vx: Math.cos(a) * sp, vy: 3.8 + Math.random() * 3.4, vz: Math.sin(a) * sp, life: 1.7 };
         fpSc.add(m); splashes.push(m);
       }
     }
 
     function initFP() {
       if (fpInit || typeof THREE === "undefined") return;
-      fpInit = true; splashGeo = new THREE.SphereGeometry(0.08, 6, 6); splashMat = new THREE.MeshBasicMaterial({ color:"#e0f2fe", transparent:true, opacity:0.85 });
+      fpInit = true; splashGeo = new THREE.SphereGeometry(0.16, 7, 7); splashMat = new THREE.MeshBasicMaterial({ color:"#e0f2fe", transparent:true, opacity:0.85 });
       fpR = new THREE.WebGLRenderer({ canvas: $("fp-canvas"), antialias: true });
       fpR.shadowMap.enabled = true; fpR.shadowMap.type = THREE.PCFSoftShadowMap;
       fpR.toneMapping = THREE.ACESFilmicToneMapping; fpR.toneMappingExposure = 0.72;
@@ -192,8 +203,13 @@ const LOOK_PRESETS = {
       if (fp.inWater && !fp.wasInWater) spawnSplashes(fp.x, surfY + 0.15, fp.z, 12);
       fp.wasInWater = fp.inWater;
 
-      if (onSheet && fp.y <= sheetTopY + EYE && fp.vy <= 0 && fp.y >= sheetTopY + EYE - 0.9) {
-        fp.y = sheetTopY + EYE; fp.vy = 0; fp.onGround = true;
+      if (onSheet && fp.y >= sheetTopY - 0.35 && fp.y <= sheetTopY + EYE + 0.25) {
+        if (fp.y < sheetTopY + EYE - 0.05) {
+          fp.y += (sheetTopY + EYE - fp.y) * Math.min(1, dt * 10);
+          fp.vy = 0; fp.onGround = false;
+        } else {
+          fp.y = sheetTopY + EYE; fp.vy = 0; fp.onGround = true;
+        }
       } else if (fp.inWater) {
         fp.onGround = false;
         const dirY = (fp.swimUp || fp.jumpHeld) ? 14.5 : (fp.swimDown ? -12.0 : -1.2);
@@ -245,6 +261,14 @@ const LOOK_PRESETS = {
         if (u.life <= 0 || sp.position.y < WATER_Y - 1.5) { fpSc.remove(sp); splashes.splice(i, 1); }
       }
 
+      // Animate expanding water ripple rings
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i], u = rp.userData; u.life -= dt;
+        const sc = 1 + (1 - u.life / u.max) * 7.5;
+        rp.scale.set(sc, sc, 1); rp.material.opacity = Math.max(0, (u.life / u.max) * 0.85);
+        rp.position.y = WATER_Y + waveH(rp.position.x, rp.position.z, t) + 0.09;
+        if (u.life <= 0) { fpSc.remove(rp); rp.geometry.dispose(); rp.material.dispose(); ripples.splice(i, 1); }
+      }
       for (const cl of fpClouds) { cl.position.x += cl.userData.spd * dt; if (cl.position.x > 135) cl.position.x = -135; }
       const skyHex = state.isNight ? "#0d2542" : "#b8dff5";
       fpSc.background.set(skyHex); fpSc.fog.color.set(skyHex);
