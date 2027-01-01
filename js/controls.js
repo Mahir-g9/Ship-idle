@@ -32,6 +32,7 @@
     $("btn-pause").onclick = () => setPaused(!fp.paused);
     $("close-pause").onclick = () => setPaused(false);
     $("pause-resume").onclick = () => setPaused(false);
+    $("close-settings").addEventListener("click", () => { fp.paused = false; fp.lastT = performance.now(); });
     $("pause-settings").onclick = () => { $("modal-pause").classList.add("hidden"); $("modal-settings").classList.remove("hidden"); };
     $("pause-title").onclick = () => { setPaused(false); state.screen = "launch"; sync(); };
     $("pause-quit").onclick = () => { setPaused(false); resetPlayer(); state.screen = "launch"; sync(); toast("Session ended"); };
