@@ -269,13 +269,23 @@ body.swimming #br-actions { bottom:calc(env(safe-area-inset-bottom) + 170px); }
 .art-btn .lbl { font-size:9px; font-weight:700; letter-spacing:.08em; pointer-events:none; }
 .art-btn:active { transform:scale(.93); }
 
-/* === v5.5.0 3D settings === */
-#modal-settings .modal-card { background:#1e6fd9; border-radius:14px; border-style:solid; border-width:5px; border-color:#ffffff #0a2a57 #0a2a57 #ffffff; color:#fff; font-weight:700; max-height:88vh; overflow-y:auto; }
-#modal-settings .modal-title { color:#ffe44d; font-size:30px; text-shadow:2px 3px 0 #0a2a57; }
-#modal-settings .setting-row, #modal-settings .gfx-head { color:#fff; font-weight:700; text-shadow:1px 2px 0 #0a2a57; }
-#modal-settings .setting-row { background:#2a86f0; border:3px solid; border-color:#ffffff #10468c #10468c #ffffff; border-radius:10px; padding:8px 10px; margin-bottom:8px; }
-#modal-settings button { font-weight:700; color:#3a1c00; background:#ffd21f; border:3px solid; border-color:#ffffff #8a5a00 #8a5a00 #ffffff; border-radius:9px; text-shadow:none; }
-#modal-settings button.on, #modal-settings button.active { background:#2fd46b; color:#063b18; }
-#modal-settings .close-btn { background:#ff4d4d; color:#fff; border-color:#ffffff #8a1010 #8a1010 #ffffff; }
-#modal-settings button:active { border-color:#8a5a00 #ffffff #ffffff #8a5a00; transform:translate(1px,2px); }
-#modal-settings input[type=range] { accent-color:#ffd21f; }
+/* === v6.0.0 candy menus === */
+#launch-screen { align-items:center; text-align:center; background:radial-gradient(circle at 15% 12%,#fff 1px,transparent 2px), radial-gradient(circle at 82% 22%,#fff 1.5px,transparent 3px), radial-gradient(circle at 30% 70%,#fff 1px,transparent 2px), linear-gradient(180deg,rgba(8,20,58,.92),rgba(20,45,100,.35) 45%,rgba(20,20,60,.92)); }
+.launch-center { align-items:center; }
+.title { font-family:'Chewy',cursive; font-size:clamp(64px,19vw,104px); text-shadow:0 7px 0 #4a1f30, 0 12px 22px rgba(0,0,0,.5); transform:rotate(-3deg); }
+.launch-bottom { width:100%; display:flex; flex-direction:column; gap:16px; padding-bottom:12px; }
+#btn-play, #launch-settings, #modal-pause .menu-row-btn, #modal-settings button { font-family:'Chewy',cursive; font-weight:400; letter-spacing:.03em; border:none; border-top:3px solid rgba(255,255,255,.75); border-radius:20px; color:#41202c; text-shadow:none; pointer-events:auto; }
+#btn-play, #launch-settings, #modal-pause .menu-row-btn { width:100%; font-size:28px; padding:15px; margin:0; }
+#btn-play, #modal-pause #pause-resume { background:linear-gradient(#fff3d2,#ffe4ad); box-shadow:0 7px 0 #b9795a; transform:rotate(-1deg); }
+#launch-settings, #modal-pause #pause-settings { background:linear-gradient(#ffc4c0,#f59a9a); box-shadow:0 7px 0 #a8465a; transform:rotate(.8deg); }
+#modal-pause #pause-title { background:linear-gradient(#bff8d8,#86dcc0); box-shadow:0 7px 0 #357a77; transform:rotate(-.8deg); }
+#modal-pause #pause-quit { background:#3a1c34; color:#fff3d2; box-shadow:0 5px 0 #1d0c1b; font-size:22px; }
+#btn-play:active, #launch-settings:active, #modal-pause .menu-row-btn:active, #modal-settings button:active { translate:0 5px; box-shadow:0 2px 0 #4a1f30; }
+#modal-pause .modal-card, #modal-settings .modal-card { background:radial-gradient(circle at 18% 14%,#fff 1px,transparent 2px), radial-gradient(circle at 85% 40%,#fff 1px,transparent 2px), linear-gradient(170deg,#0d2a66,#241a4d); border:2px solid rgba(255,255,255,.18); border-radius:28px; color:#fff; max-height:88vh; overflow-y:auto; padding-bottom:24px; }
+#modal-pause .modal-card { display:flex; flex-direction:column; gap:16px; }
+#modal-pause .modal-title, #modal-settings .modal-title { font-family:'Chewy',cursive; font-size:38px; color:#fff; text-shadow:0 5px 0 #4a1f30; }
+#modal-settings .setting-row { background:rgba(58,28,52,.65); border-radius:18px; padding:10px 14px; margin-bottom:10px; font-weight:700; }
+#modal-settings button { font-size:17px; padding:9px 14px; background:#ffe9bd; box-shadow:0 4px 0 #b9795a; }
+#modal-settings button.on, #modal-settings button.active { background:#a5ecce; box-shadow:0 4px 0 #357a77; }
+#modal-settings .close-btn { background:#f8a6a6; box-shadow:0 4px 0 #a8465a; }
+#modal-settings input[type=range] { accent-color:#f59a9a; }
