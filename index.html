@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ship Idle</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg-top: #071936;
+      --bg-mid: #0c356a;
+      --bg-bot: #051226;
+      --cream: #fff0c2;
+      --cream-lip: #d4b970;
+      --coral: #ffb3b3;
+      --coral-lip: #cc7a7a;
+      --mint: #9ef0d0;
+      --mint-lip: #5eb897;
+      --pill-dark: rgba(10, 26, 54, 0.72);
+      --pill-border: rgba(255, 255, 255, 0.14);
+      --text-dark: #1c1917;
+      --text-light: #f8fafc;
+    }
+
+    body.theme-day {
+      --bg-top: #1d70b8;
+      --bg-mid: #38a3d1;
+      --bg-bot: #0d4a75;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-light);
+      background: radial-gradient(circle at 50% 42%, var(--bg-mid) 0%, var(--bg-top) 56%, var(--bg-bot) 100%);
+      transition: background 0.6s ease;
+    }
+
+    #sparkles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .spark {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.75);
+      box-shadow: 0 0 8px rgba(186, 230, 253, 0.8);
+      animation: twinkle var(--dur, 4s) ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.7); }
+      50% { opacity: 0.95; transform: scale(1.2); }
+    }
+
+    #scene-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #ui-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(12px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+      pointer-events: none;
+    }
+
+    #ui-layer button,
+    #ui-layer .interactive {
+      pointer-events: auto;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--pill-dark);
+      border: 1px solid var(--pill-border);
+      backdrop-filter: blur(8px);
+      font-size: 13px;
+      font-weight: 600;
+      color: #e2e8f0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--pill-border);
+      background: var(--pill-dark);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn svg { width: 20px; height: 20px; }
+
+    .version-badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 240, 194, 0.18);
+      border: 1px solid rgba(255, 240, 194, 0.45);
+      color: #fff3c4;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .hidden { display: none !important; }
+
+    #launch-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      padding-top: 10px;
+      pointer-events: none;
+    }
+
+    .logo-wrap {
+      text-align: center;
+      margin-top: 6px;
+      animation: floatLogo 3.8s ease-in-out infinite;
+    }
+
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .game-logo {
+      margin: 0;
+      font-size: clamp(46px, 12vw, 64px);
+      font-weight: 900;
+      line-height: 0.92;
+      letter-spacing: -1px;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-shadow:
+        0 4px 0 #0b2545,
+        0 8px 0 rgba(5, 18, 38, 0.55),
+        0 14px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .logo-anchor {
+      display: inline-block;
+      color: #ffe08a;
+      margin: 0 -2px;
+      filter: drop-shadow(0 4px 0 #0b2545);
+    }
+
+    .logo-sub {
+      margin-top: 6px;
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #bae6fd;
+      background: rgba(7, 25, 54, 0.55);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(186, 230, 253, 0.25);
+    }
+
+    .hero-spacer {
+      flex: 1;
+      min-height: 170px;
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 6px;
+    }
+
+    .drag-hint {
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(226, 232, 240, 0.72);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      background: rgba(7, 25, 54, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .menu-stack {
+      width: 100%;
+      max-width: 310px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .btn-chunky {
+      position: relative;
+      border: none;
+      border-radius: 20px;
+      padding: 13px 20px 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--text-dark);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .btn-chunky:active { transform: translateY(4px); }
+
+    .btn-row-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .btn-sub {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: 0;
+      opacity: 0.78;
+    }
+
+    .btn-cream {
+      background: var(--cream);
+      box-shadow: 0 6px 0 var(--cream-lip), 0 12px 24px rgba(0, 0, 0, 0.35);
+    }
+    .btn-cream:active { box-shadow: 0 2px 0 var(--cream-lip), 0 4px 10px rgba(0, 0, 0, 0.3); }
+
+    .btn-coral {
+      background: var(--coral);
+      box-shadow: 0 6px 0 var(--coral-lip), 0 12px 24px rgba(0, 0, 0, 0.32);
+    }
+    .btn-coral:active { box-shadow: 0 2px 0 var(--coral-lip), 0 4px 10px rgba(0, 0, 0, 0.28); }
+
+    .btn-mint {
+      background: var(--mint);
+      box-shadow: 0 6px 0 var(--mint-lip), 0 12px 24px rgba(0, 0, 0, 0.32);
+    }
+    .btn-mint:active { box-shadow: 0 2px 0 var(--mint-lip), 0 4px 10px rgba(0, 0, 0, 0.28); }
+
+    .new-badge {
+      position: absolute;
+      top: -9px;
+      right: -8px;
+      background: #e11d48;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      transform: rotate(9deg);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .bottom-pills {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      width: 100%;
+    }
+
+    .pill-secondary {
+      border: 1px solid var(--pill-border);
+      background: var(--pill-dark);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .pill-secondary:active { transform: scale(0.95); }
+
+    .avatar-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #fef3c7;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    #sea-hud {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding-top: 10px;
+      pointer-events: none;
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .stat-chip {
+      background: var(--pill-dark);
+      border: 1px solid var(--pill-border);
+      backdrop-filter: blur(8px);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hud-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .hud-actions {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .hud-actions button { flex: 1; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(3, 12, 27, 0.72);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: #0f2547;
+      border: 1px solid rgba(186, 230, 253, 0.25);
+      border-radius: 24px;
+      padding: 18px;
+      color: #f8fafc;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 10px;
+    }
+
+    .setting-row:last-child { border-bottom: none; }
+    .setting-label { font-size: 14px; font-weight: 700; }
+    .setting-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+
+    .toggle-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      background: #334155;
+      color: #e2e8f0;
+    }
+
+    .toggle-btn.on { background: #10b981; color: #052e16; }
+
+    .seg-group {
+      display: flex;
+      gap: 4px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 3px;
+      border-radius: 999px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .seg-btn.active { background: #fff0c2; color: #1c1917; }
+
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .cheat-btn {
+      border: 1px solid rgba(255, 240, 194, 0.28);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border-radius: 14px;
+      padding: 11px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .cheat-btn.active { background: #f59e0b; color: #1c1917; border-color: #fde68a; }
+    .cheat-btn.danger { border-color: rgba(244, 63, 94, 0.45); background: rgba(244, 63, 94, 0.16); color: #fecdd3; }
+
+    .dev-open-btn {
+      width: 100%;
+      margin-top: 12px;
+      border: 1px dashed rgba(251, 191, 36, 0.7);
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+
+    .act-item {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .act-item.locked { opacity: 0.5; }
+
+    #toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff3c4;
+      border: 1px solid rgba(255, 240, 194, 0.35);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    #fallback-raft {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .raft-box {
+      width: 150px;
+      height: 150px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #b07d4f, #7c4d25);
+      border: 6px solid #5c3718;
+      transform: rotateX(55deg) rotateZ(45deg);
+      box-shadow: 0 28px 40px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div id="sparkles"></div>
+  <div id="scene-wrap"><canvas id="game-canvas"></canvas></div>
+  <div id="fallback-raft" class="hidden"><div class="raft-box"></div></div>
+
+  <div id="ui-layer">
+    <div class="top-bar">
+      <div class="status-pill interactive" id="save-pill">
+        <span id="save-dot">☁️</span>
+        <span id="save-text">Saved locally</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btn-sound" title="Toggle sound" aria-label="Toggle sound">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btn-settings" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="18" x2="20" y2="18"></line>
+            <circle cx="9" cy="6" r="2.5" fill="#0f2547"></circle>
+            <circle cx="15" cy="12" r="2.5" fill="#0f2547"></circle>
+            <circle cx="10" cy="18" r="2.5" fill="#0f2547"></circle>
+          </svg>
+        </button>
+        <span class="version-badge" id="launch-version">v0.1.0</span>
+      </div>
+    </div>
+
+    <main id="launch-screen">
+      <div class="logo-wrap">
+        <h1 class="game-logo">SH<span class="logo-anchor">⚓</span>P<br />IDLE</h1>
+        <span class="logo-sub">Build · Balance · Escape</span>
+      </div>
+      <div class="hero-spacer"><span class="drag-hint">Drag raft to inspect 3D</span></div>
+      <div class="menu-stack">
+        <button class="btn-chunky btn-cream" id="btn-continue">
+          <span class="btn-row-inline" id="continue-label">PLAY</span>
+          <span class="btn-sub" id="continue-sub">Act 1 · 3×3 Raft · 12 wood</span>
+        </button>
+        <button class="btn-chunky btn-coral" id="btn-story">
+          <span class="btn-row-inline">🧭 ESCAPE STORY</span>
+        </button>
+        <button class="btn-chunky btn-mint" id="btn-crew">
+          <span class="new-badge">NEW</span>
+          <span class="btn-row-inline">👥 CREW & SHIP</span>
+        </button>
+        <div class="bottom-pills">
+          <button class="pill-secondary" id="btn-new-game">↻ New game</button>
+          <button class="pill-secondary" id="btn-captain">
+            <span class="avatar-dot" id="captain-emoji">🧢</span>
+            <span id="captain-name">Captain</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <section id="sea-hud" class="hidden">
+      <div class="hud-stats">
+        <span class="stat-chip">🪵 <span id="hud-wood">12</span></span>
+        <span class="stat-chip">🔩 <span id="hud-scrap">4</span></span>
+        <span class="stat-chip">👥 <span id="hud-crew">1</span>/<span id="hud-max-crew">1</span></span>
+        <span class="stat-chip" id="hud-act-chip">Act 1: Floating Square</span>
+      </div>
+      <div class="hud-bottom">
+        <div class="hud-actions">
+          <button class="btn-chunky btn-cream" id="btn-hook" style="padding: 11px 12px;">
+            <span class="btn-row-inline" style="font-size: 16px;">🪝 HOOK LOOT</span>
+          </button>
+          <button class="btn-chunky btn-mint" id="btn-home" style="padding: 11px 12px;">
+            <span class="btn-row-inline" style="font-size: 16px;">🏠 MENU</span>
+          </button>
+        </div>
+        <span class="drag-hint">Version badge hidden in gameplay · Drag to orbit</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-settings">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">⚙️ Settings</h2>
+        <button class="close-btn" data-close="modal-settings">×</button>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Sound Effects</div><div class="setting-sub">Button clicks & wave audio</div></div>
+        <button class="toggle-btn on" id="toggle-sfx">ON</button>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Sky Lighting</div><div class="setting-sub">Check deck light visibility</div></div>
+        <button class="toggle-btn" id="toggle-day">NIGHT</button>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Texture Quality</div><div class="setting-sub">Phone GPU performance test</div></div>
+        <div class="seg-group" id="quality-group">
+          <button class="seg-btn" data-q="low">Low</button>
+          <button class="seg-btn active" data-q="med">Med</button>
+          <button class="seg-btn" data-q="high">High</button>
+        </div>
+      </div>
+      <button class="dev-open-btn hidden" id="btn-open-cheats">🛠️ DEV / CHEAT MENU (TEMP)</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-cheats">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">🛠️ Dev / Cheat Menu</h2>
+        <button class="close-btn" data-close="modal-cheats">×</button>
+      </div>
+      <div class="setting-sub" style="margin-bottom: 6px;">Temporary test panel controlled by <code>IS_DEV_BUILD</code>.</div>
+      <div class="cheat-grid">
+        <button class="cheat-btn" id="cheat-materials">+100 Materials</button>
+        <button class="cheat-btn" id="cheat-daynight">Toggle Day/Night</button>
+        <button class="cheat-btn" id="cheat-freebuild">Free Build: OFF</button>
+        <button class="cheat-btn" id="cheat-godmode">God Mode: OFF</button>
+        <button class="cheat-btn" id="cheat-crew">Add +1 Crew</button>
+        <button class="cheat-btn" id="cheat-unlock">Unlock All Acts</button>
+        <button class="cheat-btn" id="cheat-wave">Big Wave Shake</button>
+        <button class="cheat-btn danger" id="cheat-reset">Reset Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-story">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">🧭 Escape Story</h2>
+        <button class="close-btn" data-close="modal-story">×</button>
+      </div>
+      <div id="acts-list"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-crew">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">👥 Crew & Ship</h2>
+        <button class="close-btn" data-close="modal-crew">×</button>
+      </div>
+      <div class="setting-sub" style="margin-bottom: 10px;">Build extra bunks to rescue castaways and assign jobs.</div>
+      <div class="act-item">
+        <div><div class="setting-label">Deck Size</div><div class="setting-sub" id="ship-size-sub">3×3 Square Board</div></div>
+        <button class="toggle-btn on" id="btn-expand-deck">Expand (15🪵)</button>
+      </div>
+      <div class="act-item">
+        <div><div class="setting-label">Crew Bunks</div><div class="setting-sub" id="crew-bunk-sub">1 / 1 Active</div></div>
+        <button class="toggle-btn on" id="btn-add-bunk">Build Bunk (20🪵)</button>
+      </div>
+      <div id="crew-list"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const APP_VERSION = "v0.1.0";
+    const IS_DEV_BUILD = true;
+    const SAVE_KEY = "ship_idle_save_v1";
+
+    const CAPTAINS = [
+      { emoji: "🧢", name: "Skipper" },
+      { emoji: "🏴‍☠️", name: "Corsair" },
+      { emoji: "🧑‍✈️", name: "Captain" },
+      { emoji: "🐙", name: "Diver" }
+    ];
+
+    const ACTS = [
+      { id: 1, title: "Act 1: Floating Square", desc: "Solo 3×3 board · Hook crates & build walls" },
+      { id: 2, title: "Act 2: Castaway Reef", desc: "Build bunks · Rescue first 2 crewmates" },
+      { id: 3, title: "Act 3: The Iron Fog", desc: "Armored ship · Pirates & broadside turrets" },
+      { id: 4, title: "Act 4: The Maelstrom", desc: "Final Leviathan boss · Reach the lighthouse" }
+    ];
+
+    const defaultState = () => ({
+      wood: 12, scrap: 4, deckSize: 3, crew: 1, maxCrew: 1,
+      currentAct: 1, unlockedActs: 1, captainIdx: 0,
+      hasStarted: false, soundOn: true, isDay: false,
+      quality: "med", freeBuild: false, godMode: false
+    });
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        return raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
+      } catch (e) { return defaultState(); }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        document.getElementById("save-text").textContent = "Saved locally";
+      } catch (e) { document.getElementById("save-text").textContent = "Memory save"; }
+    }
+
+    let audioCtx = null;
+    function playBlip(freq = 420, duration = 0.08, type = "triangle") {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.35, audioCtx.currentTime + duration);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function initSparkles() {
+      const wrap = document.getElementById("sparkles");
+      wrap.innerHTML = "";
+      const count = state.quality === "low" ? 12 : state.quality === "med" ? 26 : 44;
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement("div");
+        s.className = "spark";
+        const size = Math.random() * 3 + 1.5;
+        s.style.width = size + "px"; s.style.height = size + "px";
+        s.style.left = Math.random() * 100 + "%"; s.style.top = Math.random() * 100 + "%";
+        s.style.setProperty("--dur", (2.5 + Math.random() * 4.5).toFixed(2) + "s");
+        s.style.animationDelay = (Math.random() * 4).toFixed(2) + "s";
+        wrap.appendChild(s);
+      }
+    }
+
+    let currentScreen = "launch";
+
+    function syncUI() {
+      document.getElementById("launch-version").textContent = APP_VERSION;
+      document.getElementById("launch-version").classList.toggle("hidden", currentScreen !== "launch");
+      document.getElementById("launch-screen").classList.toggle("hidden", currentScreen !== "launch");
+      document.getElementById("sea-hud").classList.toggle("hidden", currentScreen !== "sea");
+      document.getElementById("continue-label").textContent = state.hasStarted ? "CONTINUE" : "PLAY";
+      document.getElementById("continue-sub").textContent = `Act ${state.currentAct} · ${state.deckSize}×${state.deckSize} Raft · ${state.wood} wood`;
+      document.getElementById("hud-wood").textContent = state.wood;
+      document.getElementById("hud-scrap").textContent = state.scrap;
+      document.getElementById("hud-crew").textContent = state.crew;
+      document.getElementById("hud-max-crew").textContent = state.maxCrew;
+      document.getElementById("hud-act-chip").textContent = ACTS[state.currentAct - 1].title;
+      const cap = CAPTAINS[state.captainIdx % CAPTAINS.length];
+      document.getElementById("captain-emoji").textContent = cap.emoji;
+      document.getElementById("captain-name").textContent = cap.name;
+      document.getElementById("icon-sound-on").classList.toggle("hidden", !state.soundOn);
+      document.getElementById("icon-sound-off").classList.toggle("hidden", state.soundOn);
+      document.getElementById("toggle-sfx").textContent = state.soundOn ? "ON" : "OFF";
+      document.getElementById("toggle-sfx").classList.toggle("on", state.soundOn);
+      document.body.classList.toggle("theme-day", state.isDay);
+      document.getElementById("toggle-day").textContent = state.isDay ? "DAY" : "NIGHT";
+      document.getElementById("toggle-day").classList.toggle("on", state.isDay);
+      document.querySelectorAll("#quality-group .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.q === state.quality));
+      document.getElementById("btn-open-cheats").classList.toggle("hidden", !IS_DEV_BUILD);
+      document.getElementById("cheat-freebuild").textContent = `Free Build: ${state.freeBuild ? "ON" : "OFF"}`;
+      document.getElementById("cheat-freebuild").classList.toggle("active", state.freeBuild);
+      document.getElementById("cheat-godmode").textContent = `God Mode: ${state.godMode ? "ON" : "OFF"}`;
+      document.getElementById("cheat-godmode").classList.toggle("active", state.godMode);
+      document.getElementById("ship-size-sub").textContent = `${state.deckSize}×${state.deckSize} Square Board`;
+      document.getElementById("crew-bunk-sub").textContent = `${state.crew} / ${state.maxCrew} Active`;
+      document.getElementById("btn-expand-deck").textContent = `Expand (${state.freeBuild ? 0 : 15}🪵)`;
+      document.getElementById("btn-add-bunk").textContent = `Build Bunk (${state.freeBuild ? 0 : 20}🪵)`;
+      renderActs(); renderCrew(); updateLighting();
+    }
+
+    function renderActs() {
+      const box = document.getElementById("acts-list"); box.innerHTML = "";
+      ACTS.forEach((act) => {
+        const unlocked = act.id <= state.unlockedActs;
+        const row = document.createElement("div");
+        row.className = "act-item" + (unlocked ? "" : " locked");
+        row.innerHTML = `<div><div class="setting-label">${act.title}</div><div class="setting-sub">${act.desc}</div></div><button class="toggle-btn ${unlocked ? "on" : ""}">${unlocked ? "PLAY" : "🔒"}</button>`;
+        row.querySelector("button").addEventListener("click", () => {
+          if (!unlocked) return showToast("Unlock previous Act first (or use Dev Cheat)");
+          state.currentAct = act.id; state.hasStarted = true; saveState();
+          closeModal("modal-story"); enterSeaScreen();
+        });
+        box.appendChild(row);
+      });
+    }
+
+    function renderCrew() {
+      const box = document.getElementById("crew-list");
+      const roles = ["Scavenger (Auto-hook)", "Engineer (Motor)", "Gunner (Turret)", "Mechanic (Repair)"];
+      box.innerHTML = "";
+      for (let i = 0; i < state.crew; i++) {
+        const row = document.createElement("div");
+        row.className = "setting-row";
+        row.innerHTML = `<div><div class="setting-label">${i === 0 ? "You (Captain)" : "Castaway #" + i}</div><div class="setting-sub">${i === 0 ? "Helm & Building" : roles[(i - 1) % roles.length]}</div></div><span class="version-badge" style="font-size:10px;">READY</span>`;
+        box.appendChild(row);
+      }
+    }
+
+    function openModal(id) { playBlip(520, 0.06); document.getElementById(id).classList.remove("hidden"); }
+    function closeModal(id) { playBlip(340, 0.05); document.getElementById(id).classList.add("hidden"); }
+    function enterSeaScreen() { playBlip(580, 0.11); state.hasStarted = true; currentScreen = "sea"; saveState(); syncUI(); showToast("Version badge hidden in gameplay"); }
+    function enterLaunchScreen() { playBlip(380, 0.08); currentScreen = "launch"; syncUI(); }
+
+    let scene, camera, renderer, raftGroup, waterRing, lanternLight, ambientLight, sunLight;
+    let driftCrates = [], waveKick = 0, targetRotY = 0.6, isDragging = false, lastX = 0;
+
+    function init3D() {
+      if (typeof THREE === "undefined") { document.getElementById("fallback-raft").classList.remove("hidden"); return; }
+      const canvas = document.getElementById("game-canvas");
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      applyQuality();
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 3.6, 6.9); camera.lookAt(0, 0.05, 0);
+      ambientLight = new THREE.AmbientLight(0x88b8ff, 0.85); scene.add(ambientLight);
+      sunLight = new THREE.DirectionalLight(0xfff4d6, 1.15); sunLight.position.set(5, 8, 5); scene.add(sunLight);
+      raftGroup = new THREE.Group(); scene.add(raftGroup);
+      rebuildRaft(state.deckSize);
+      waterRing = new THREE.Mesh(new THREE.RingGeometry(2.15, 2.55, 48), new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
+      waterRing.rotation.x = -Math.PI / 2; waterRing.position.y = -0.18; scene.add(waterRing);
+      const seaDisc = new THREE.Mesh(new THREE.CircleGeometry(2.25, 40), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.32, metalness: 0.15, transparent: true, opacity: 0.42 }));
+      seaDisc.rotation.x = -Math.PI / 2; seaDisc.position.y = -0.22; scene.add(seaDisc);
+      const crateGeo = new THREE.BoxGeometry(0.45, 0.45, 0.45), crateMat = new THREE.MeshStandardMaterial({ color: 0xc28a4f, roughness: 0.78 });
+      for (let i = 0; i < 4; i++) {
+        const c = new THREE.Mesh(crateGeo, crateMat);
+        c.userData = { angle: (i / 4) * Math.PI * 2, radius: 3.1 + (i % 2) * 0.5, speed: 0.25 + i * 0.04, bob: i * 1.4 };
+        scene.add(c); driftCrates.push(c);
+      }
+      const wrap = document.getElementById("scene-wrap");
+      wrap.addEventListener("pointerdown", (e) => { isDragging = true; lastX = e.clientX; });
+      window.addEventListener("pointermove", (e) => { if (!isDragging) return; targetRotY += (e.clientX - lastX) * 0.012; lastX = e.clientX; });
+      window.addEventListener("pointerup", () => { isDragging = false; });
+      window.addEventListener("resize", handleResize);
+      handleResize(); updateLighting(); animate();
+    }
+
+    function rebuildRaft(size) {
+      if (!raftGroup) return;
+      while (raftGroup.children.length > 0) raftGroup.remove(raftGroup.children[0]);
+      const capped = Math.min(size, 5), tileSize = 2.4 / capped, plankGeo = new THREE.BoxGeometry(tileSize - 0.05, 0.18, tileSize - 0.05);
+      const woodColors = [0xa86f3e, 0x996335, 0xb57b47, 0x8f592d];
+      for (let x = 0; x < capped; x++) {
+        for (let z = 0; z < capped; z++) {
+          const tile = new THREE.Mesh(plankGeo, new THREE.MeshStandardMaterial({ color: woodColors[(x * 3 + z) % woodColors.length], roughness: 0.82 }));
+          tile.position.set((x - (capped - 1) / 2) * tileSize, 0, (z - (capped - 1) / 2) * tileSize);
+          raftGroup.add(tile);
+        }
+      }
+      const rimMat = new THREE.MeshStandardMaterial({ color: 0x5b3719, roughness: 0.9 }), rimLen = 2.52;
+      const sideA = new THREE.Mesh(new THREE.BoxGeometry(rimLen, 0.24, 0.12), rimMat); sideA.position.set(0, 0.04, rimLen / 2 - 0.06);
+      const sideB = sideA.clone(); sideB.position.z = -rimLen / 2 + 0.06;
+      const sideC = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, rimLen), rimMat); sideC.position.set(rimLen / 2 - 0.06, 0.04, 0);
+      const sideD = sideC.clone(); sideD.position.x = -rimLen / 2 + 0.06;
+      raftGroup.add(sideA, sideB, sideC, sideD);
+      const table = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.42, 0.52), new THREE.MeshStandardMaterial({ color: 0x7c4d25, roughness: 0.72 })); table.position.set(-0.52, 0.3, -0.45); raftGroup.add(table);
+      const crate = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.56), new THREE.MeshStandardMaterial({ color: 0xd99b52, roughness: 0.75 })); crate.position.set(0.55, 0.36, -0.4); crate.rotation.y = 0.28; raftGroup.add(crate);
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.58, 12), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.55, metalness: 0.25 })); barrel.position.set(0.55, 0.38, 0.52); raftGroup.add(barrel);
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.35, 8), new THREE.MeshStandardMaterial({ color: 0x4a2e16, roughness: 0.9 })); post.position.set(-0.78, 0.72, 0.65); raftGroup.add(post);
+      const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffe599 })); lantern.position.set(-0.78, 1.44, 0.65); raftGroup.add(lantern);
+      lanternLight = new THREE.PointLight(0xffd27d, 1.8, 5.5); lanternLight.position.set(-0.78, 1.44, 0.65); raftGroup.add(lanternLight);
+      const shirtColors = [0x38bdf8, 0xfb7185, 0x34d399, 0xfbbf24, 0xc084fc];
+      for (let i = 0; i < Math.min(state.crew, 5); i++) {
+        const person = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.42, 10), new THREE.MeshStandardMaterial({ color: shirtColors[i % shirtColors.length] })); body.position.y = 0.21;
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfde68a })); head.position.y = 0.54;
+        person.add(body, head); person.position.set(-0.1 + (i % 3) * 0.34, 0.1, 0.35 - Math.floor(i / 3) * 0.45); raftGroup.add(person);
+      }
+    }
+
+    function applyQuality() {
+      if (!renderer) return;
+      renderer.setPixelRatio(state.quality === "low" ? 1 : state.quality === "med" ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function updateLighting() {
+      if (!ambientLight || !sunLight) return;
+      if (state.isDay) { ambientLight.color.setHex(0xffffff); ambientLight.intensity = 1.0; sunLight.intensity = 1.35; if (lanternLight) lanternLight.intensity = 0.35; }
+      else { ambientLight.color.setHex(0x88b8ff); ambientLight.intensity = 0.78; sunLight.intensity = 0.9; if (lanternLight) lanternLight.intensity = 2.0; }
+    }
+
+    function handleResize() {
+      if (!camera || !renderer) return;
+      camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = performance.now() * 0.001;
+      if (raftGroup) {
+        if (!isDragging) targetRotY += 0.003;
+        raftGroup.rotation.y += (targetRotY - raftGroup.rotation.y) * 0.08;
+        const kick = waveKick; waveKick *= 0.94;
+        raftGroup.position.y = Math.sin(t * 1.8) * (0.09 + kick * 0.35) + (currentScreen === "launch" ? 0.12 : -0.1);
+        raftGroup.rotation.x = Math.sin(t * 1.3) * (0.05 + kick * 0.18);
+        raftGroup.rotation.z = Math.cos(t * 1.1) * (0.05 + kick * 0.18);
+      }
+      if (waterRing) { const s = 1 + Math.sin(t * 2.1) * 0.06; waterRing.scale.set(s, s, 1); }
+      driftCrates.forEach((c) => {
+        const d = c.userData; d.angle += 0.002 * d.speed * 4;
+        c.position.set(Math.cos(d.angle) * d.radius, -0.08 + Math.sin(t * 2 + d.bob) * 0.08, Math.sin(d.angle) * d.radius);
+        c.rotation.y += 0.01;
+      });
+      if (renderer && scene && camera) renderer.render(scene, camera);
+    }
+
+    document.getElementById("btn-continue").addEventListener("click", enterSeaScreen);
+    document.getElementById("btn-home").addEventListener("click", enterLaunchScreen);
+    document.getElementById("btn-story").addEventListener("click", () => openModal("modal-story"));
+    document.getElementById("btn-crew").addEventListener("click", () => openModal("modal-crew"));
+    document.getElementById("btn-settings").addEventListener("click", () => openModal("modal-settings"));
+    document.getElementById("btn-open-cheats").addEventListener("click", () => { closeModal("modal-settings"); openModal("modal-cheats"); });
+    document.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", () => closeModal(btn.dataset.close)));
+    document.querySelectorAll(".modal-backdrop").forEach((bd) => bd.addEventListener("click", (e) => { if (e.target === bd) closeModal(bd.id); }));
+    document.getElementById("btn-sound").addEventListener("click", () => { state.soundOn = !state.soundOn; saveState(); syncUI(); if (state.soundOn) playBlip(480, 0.07); });
+    document.getElementById("toggle-sfx").addEventListener("click", () => { state.soundOn = !state.soundOn; saveState(); syncUI(); if (state.soundOn) playBlip(480, 0.07); });
+    document.getElementById("toggle-day").addEventListener("click", () => { state.isDay = !state.isDay; saveState(); syncUI(); playBlip(440, 0.06); });
+    document.querySelectorAll("#quality-group .seg-btn").forEach((b) => b.addEventListener("click", () => { state.quality = b.dataset.q; saveState(); initSparkles(); applyQuality(); syncUI(); showToast(`Quality: ${state.quality.toUpperCase()}`); }));
+    document.getElementById("btn-new-game").addEventListener("click", () => { const k = state.soundOn; state = defaultState(); state.soundOn = k; saveState(); rebuildRaft(state.deckSize); syncUI(); showToast("Started fresh 3×3 raft"); playBlip(300, 0.08); });
+    document.getElementById("btn-captain").addEventListener("click", () => { state.captainIdx = (state.captainIdx + 1) % CAPTAINS.length; saveState(); syncUI(); playBlip(520, 0.07); showToast(`Captain: ${CAPTAINS[state.captainIdx].name}`); });
+    document.getElementById("btn-hook").addEventListener("click", () => { state.wood += 3; state.scrap += 1; waveKick = 0.25; saveState(); syncUI(); playBlip(620, 0.09); showToast("+3 Wood · +1 Scrap"); });
+    document.getElementById("btn-expand-deck").addEventListener("click", () => { const cost = state.freeBuild ? 0 : 15; if (state.wood < cost) return showToast(`Need ${cost} wood`); state.wood -= cost; state.deckSize += 1; rebuildRaft(state.deckSize); saveState(); syncUI(); playBlip(660, 0.1); showToast(`Expanded to ${state.deckSize}×${state.deckSize}`); });
+    document.getElementById("btn-add-bunk").addEventListener("click", () => { const cost = state.freeBuild ? 0 : 20; if (state.wood < cost) return showToast(`Need ${cost} wood`); state.wood -= cost; state.maxCrew += 1; state.crew += 1; rebuildRaft(state.deckSize); saveState(); syncUI(); playBlip(720, 0.1); showToast("New crewmate rescued!"); });
+    document.getElementById("cheat-materials").addEventListener("click", () => { state.wood += 100; state.scrap += 100; saveState(); syncUI(); showToast("+100 Wood & Scrap"); playBlip(700, 0.08); });
+    document.getElementById("cheat-daynight").addEventListener("click", () => { state.isDay = !state.isDay; saveState(); syncUI(); showToast(state.isDay ? "Day Mode" : "Night Mode"); });
+    document.getElementById("cheat-freebuild").addEventListener("click", () => { state.freeBuild = !state.freeBuild; saveState(); syncUI(); showToast(`Free Build ${state.freeBuild ? "ON" : "OFF"}`); });
+    document.getElementById("cheat-godmode").addEventListener("click", () => { state.godMode = !state.godMode; saveState(); syncUI(); showToast(`God Mode ${state.godMode ? "ON" : "OFF"}`); });
+    document.getElementById("cheat-crew").addEventListener("click", () => { state.maxCrew += 1; state.crew += 1; rebuildRaft(state.deckSize); saveState(); syncUI(); showToast("Spawned +1 Crewmate"); });
+    document.getElementById("cheat-unlock").addEventListener("click", () => { state.unlockedActs = 4; saveState(); syncUI(); showToast("All 4 Story Acts unlocked"); });
+    document.getElementById("cheat-wave").addEventListener("click", () => { waveKick = 1.0; closeModal("modal-cheats"); showToast("Big wave incoming!"); playBlip(220, 0.16, "sawtooth"); });
+    document.getElementById("cheat-reset").addEventListener("click", () => { state = defaultState(); saveState(); rebuildRaft(state.deckSize); syncUI(); showToast("Save reset"); });
+
+    window.addEventListener("load", () => { initSparkles(); syncUI(); init3D(); });
+  </script>
+</body>
+</html>
