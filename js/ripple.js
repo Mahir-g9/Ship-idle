@@ -1,7 +1,7 @@
 (function () {
   let list = [];
   window.addRipple = function (x, z, amp, raft) {
-    list.push({ x: x, z: z, amp: amp, raft: raft, t: performance.now() });
+    list.push({ x: x, z: z, amp: amp, raft: raft, t: performance.now(), age: 0 });
     if (list.length > 6) list.shift();
   };
   window.rippleH = function (x, z) {

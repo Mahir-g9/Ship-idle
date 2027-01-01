@@ -1,4 +1,4 @@
-const APP_VERSION = "v3.0.0";
+const APP_VERSION = "v3.0.1";
     const IS_DEV_BUILD = true;
     const state = { screen:"launch", soundOn:true, isNight:false, godMode:false, freeBuild:false, waveBoost:0, look:"natural" };
     const $ = (id) => document.getElementById(id);

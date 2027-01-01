@@ -66,6 +66,26 @@
     slow += dt;
     if (slow > 0.5) { slow = 0; quality(); }
     const t = fp.lastT / 1000;
-    placedMeshes.forEach(m => move(m, dt, t));
+    const set = new Set(), h = m => m.isGroup ? 0.14 : 0.08;
+    placedMeshes.forEach(m => {
+      const p = m.position;
+      if (Math.abs(p.x) <= SHEET + 1.4 && Math.abs(p.z) <= SHEET + 1.4 && Math.abs(p.y - deckTop(p.x, p.z) - h(m)) < 0.25) set.add(m);
+    });
+    for (let more = true; more;) {
+      more = false;
+      placedMeshes.forEach(m => {
+        if (set.has(m)) return;
+        for (const o of set) {
+          if (Math.hypot(o.position.x - m.position.x, o.position.z - m.position.z) < 1.9 && Math.abs(o.position.y - m.position.y) < 0.6) { set.add(m); more = true; break; }
+        }
+      });
+    }
+    placedMeshes.forEach(m => {
+      if (!set.has(m)) return move(m, dt, t);
+      const p = m.position, top = deckTop(p.x, p.z);
+      p.y = top + h(m) + Math.max(0, Math.round((p.y - top - h(m)) / 0.32)) * 0.32;
+      m.userData.loose = false;
+      if (Math.abs(m.rotation.x) < 0.3) { m.rotation.x = fpSheet.rotation.x; m.rotation.z = fpSheet.rotation.z; }
+    });
   })(last);
 })();
