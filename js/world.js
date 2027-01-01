@@ -203,7 +203,7 @@ const LOOK_PRESETS = {
       if (fp.inWater && !fp.wasInWater) spawnSplashes(fp.x, surfY + 0.15, fp.z, 12);
       fp.wasInWater = fp.inWater;
 
-      if (onSheet && fp.y >= sheetTopY - 0.35 && fp.y <= sheetTopY + EYE + 0.25) {
+      if (onSheet && fp.vy <= 0 && fp.y >= sheetTopY - 0.35 && fp.y <= sheetTopY + EYE + 0.25) {
         if (fp.y < sheetTopY + EYE - 0.05) {
           fp.y += (sheetTopY + EYE - fp.y) * Math.min(1, dt * 10);
           fp.vy = 0; fp.onGround = false;
