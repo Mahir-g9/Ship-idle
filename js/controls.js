@@ -18,9 +18,9 @@
 
     // Touch look
     const cvLook = $("fp-canvas");
-    cvLook.addEventListener("pointerdown", (e) => { if (fp.paused) return; fp.lookId = e.pointerId; fp.lx = e.clientX; fp.ly = e.clientY; cvLook.setPointerCapture(e.pointerId); });
+    cvLook.addEventListener("pointerdown", (e) => { if (fp.paused || e.clientX < window.innerWidth * 0.5) return; fp.lookId = e.pointerId; fp.lx = e.clientX; fp.ly = e.clientY; cvLook.setPointerCapture(e.pointerId); });
     cvLook.addEventListener("pointermove", (e) => {
-      if (e.pointerId !== fp.lookId || fp.paused) return;
+      if (e.pointerId !== fp.lookId || e.pointerId === fp.joyId || fp.paused) return;
       fp.yaw -= (e.clientX - fp.lx) * 0.0055; fp.pitch = Math.max(-1.25, Math.min(1.25, fp.pitch - (e.clientY - fp.ly) * 0.005));
       fp.lx = e.clientX; fp.ly = e.clientY;
     });
