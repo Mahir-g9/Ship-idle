@@ -45,7 +45,7 @@
     const hit = aim();
     
     const prop = isProp(heldItem);
-    const e = new THREE.Euler(prop || fp.pitch <= 0.14 ? 0 : calcPlaceAngle(), Math.round(fp.yaw / (Math.PI / 2)) * (Math.PI / 2), 0, "YXZ");
+    const e = new THREE.Euler(prop ? 0 : calcPlaceAngle(), Math.round(fp.yaw / (Math.PI / 2)) * (Math.PI / 2), 0, "YXZ");
     const q = new THREE.Quaternion().setFromEuler(e);
     const gb = prop ? new THREE.Box3().setFromObject(buildPlaceableGeo(heldItem)) : boxAt(heldItem, new THREE.Vector3(), q);
     const onPiece = hit && hit.object !== fpSheet;
@@ -59,7 +59,12 @@
       const x = Math.round(flat.x / 1.8) * 1.8, z = Math.round(flat.z / 1.8) * 1.8;
       const outside = Math.abs(x) > SHEET || Math.abs(z) > SHEET;
       if (outside && prop) return;
-      p.set(x, outside && heldItem === "boards" ? 0.14 - gb.max.y : 0.14 - gb.min.y, z);
+      const wall = !prop && window.buildMode === "wall";
+      p.set(x, outside && !wall && heldItem === "boards" ? 0.14 - gb.max.y : 0.14 - gb.min.y, z);
+      if (wall) {
+        const a = Math.abs(Math.sin(e.y)) > 0.5 ? "x" : "z";
+        p[a] = Math.round((flat[a] - 0.9) / 1.8) * 1.8 + 0.9;
+      }
     } else {
       const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).applyQuaternion(fpSheet.quaternion.clone().invert());
       if (prop) return;
