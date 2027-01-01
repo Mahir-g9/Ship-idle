@@ -229,7 +229,7 @@ const LOOK_PRESETS = {
     function resizeFP() {
       if (!fpR || !fpCam) return;
       const w = window.innerWidth, h = window.innerHeight;
-      fpR.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      fpR.setPixelRatio(window.GFX === "low" ? 0.8 : Math.min(window.devicePixelRatio || 1, window.GFX === "ultra" ? 2.5 : 1.5));
       fpR.setSize(w, h, false); fpCam.aspect = w / Math.max(1, h); fpCam.updateProjectionMatrix();
     }
 
