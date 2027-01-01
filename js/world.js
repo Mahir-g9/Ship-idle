@@ -42,15 +42,15 @@
       fpInit = true; splashGeo = new THREE.SphereGeometry(0.08, 6, 6); splashMat = new THREE.MeshBasicMaterial({ color:"#e0f2fe", transparent:true, opacity:0.85 });
       fpR = new THREE.WebGLRenderer({ canvas: $("fp-canvas"), antialias: true });
       fpR.shadowMap.enabled = true; fpR.shadowMap.type = THREE.PCFSoftShadowMap;
-      fpR.toneMapping = THREE.ACESFilmicToneMapping;
+      fpR.toneMapping = THREE.ACESFilmicToneMapping; fpR.toneMappingExposure = 0.72;
       fpSc = new THREE.Scene();
       fpEnv = makeSkyEnv(fpR, state.isNight);
       fpSc.environment = fpEnv;
       fpSc.background = new THREE.Color("#87ceeb");
       fpSc.fog = new THREE.FogExp2("#87ceeb", 0.008);
       fpCam = new THREE.PerspectiveCamera(68, 1, 0.1, 220);
-      fpHemi = new THREE.HemisphereLight("#ffffff", "#5da9d6", 1.15); fpSc.add(fpHemi);
-      fpDir = new THREE.DirectionalLight("#fff6d6", 1.85); fpDir.position.set(14, 24, 12); fpDir.castShadow = true; fpSc.add(fpDir);
+      fpHemi = new THREE.HemisphereLight("#bfe0ff", "#2c5a78", 0.42); fpSc.add(fpHemi);
+      fpDir = new THREE.DirectionalLight("#fff1c2", 1.05); fpDir.position.set(14, 24, 12); fpDir.castShadow = true; fpSc.add(fpDir);
       // Atmospheric Sky Dome (Rayleigh + Mie horizon gradient)
       const skyGeo = new THREE.SphereGeometry(185, 32, 20);
       const skyMat = new THREE.ShaderMaterial({
@@ -102,7 +102,7 @@
       fpSc.userData.skyMat = skyMat;
 
       // Semi-transparent reflective ocean (user's story-engine.js wave equation + envMap reflections)
-      const seaMat = new THREE.MeshStandardMaterial({ color:"#167aa8", roughness:0.08, metalness:0.78, transparent:true, opacity:0.72, side:THREE.DoubleSide, envMapIntensity:1.5 });
+      const seaMat = new THREE.MeshStandardMaterial({ color:"#0c527a", roughness:0.14, metalness:0.58, transparent:true, opacity:0.78, side:THREE.DoubleSide, envMapIntensity:0.65 });
       fpSea = new THREE.Mesh(new THREE.PlaneGeometry(180, 180, 32, 32), seaMat);
       fpSea.rotation.x = -Math.PI / 2; fpSea.position.y = WATER_Y; fpSc.add(fpSea);
 
@@ -124,7 +124,7 @@
         [24, 488].forEach(nx => { wg.beginPath(); wg.arc(nx, y + ph * 0.5, 4, 0, Math.PI * 2); wg.fill(); });
       }
       const woodTex = new THREE.CanvasTexture(wc);
-      fpSheet = new THREE.Mesh(new THREE.BoxGeometry(SHEET * 2, 0.28, SHEET * 2), new THREE.MeshStandardMaterial({ map:woodTex, bumpMap:woodTex, bumpScale:0.08, roughness:0.78, metalness:0.04 }));
+      fpSheet = new THREE.Mesh(new THREE.BoxGeometry(SHEET * 2, 0.28, SHEET * 2), new THREE.MeshStandardMaterial({ map:woodTex, bumpMap:woodTex, bumpScale:0.12, roughness:0.86, metalness:0.02, envMapIntensity:0.3 }));
       fpSheet.receiveShadow = true; fpSc.add(fpSheet);
       fpRim = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(SHEET * 2, 0.29, SHEET * 2)), new THREE.LineBasicMaterial({ color:"#94a3b8" }));
       fpSheet.add(fpRim);
@@ -234,6 +234,6 @@
         u.uHor.value.set(state.isNight ? "#22466a" : "#fde4c4");
         u.uSunCol.value.set(state.isNight ? "#cbd5e1" : "#fff3c4");
       }
-      fpHemi.intensity = state.isNight ? 0.55 : 1.15; fpDir.intensity = state.isNight ? 0.6 : 1.85;
+      fpHemi.intensity = state.isNight ? 0.28 : 0.42; fpDir.intensity = state.isNight ? 0.45 : 1.05;
       fpR.render(fpSc, fpCam);
     }
