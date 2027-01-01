@@ -328,7 +328,13 @@ function triggerRodAction() {
     // Cast bobber forward along camera look direction
     const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(fpCam.quaternion).normalize();
     rodState.pos.set(fp.x, fp.y + 0.1, fp.z).addScaledVector(dir, 0.9);
-    rodState.vel.set(dir.x * 14, Math.max(4.5, dir.y * 12 + 4.8), dir.z * 14);
+    const eye = new THREE.Vector3(); fpCam.getWorldPosition(eye);
+    const reach = dir.y < -0.01 ? (eye.y - WATER_Y) / -dir.y : 100;
+    const flat = Math.hypot(dir.x, dir.z) || 1;
+    const dist = Math.min(20, reach * flat);
+    const tx = eye.x + dir.x / flat * dist, tz = eye.z + dir.z / flat * dist;
+    const T = 0.35 + dist * 0.035;
+    rodState.vel.set((tx - rodState.pos.x) / T, (WATER_Y - rodState.pos.y + 6.75 * T * T) / T, (tz - rodState.pos.z) / T);
     rodState.flying = true; rodState.active = false; rodState.inWater = false;
     bobberMesh.visible = true; fishLine.visible = true;
     updateActionLabels();
