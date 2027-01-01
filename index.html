@@ -102,6 +102,12 @@
       <div class="setting-row"><span>Sound</span><button class="toggle-btn on" id="toggle-sound">ON</button></div>
       <div class="setting-row"><span>Sky / Time</span><button class="toggle-btn" id="toggle-sky">DAY</button></div>
       <div class="gfx-head">Graphics</div>
+            <div class="look-grid" id="look-grid">
+        <button class="look-card active" data-look="natural"><div class="look-prev" style="background:linear-gradient(#2c78c2,#9ad4f2);--sun:#fff7cf;--sea:#0f6494"></div><div class="look-name">Natural</div></button>
+        <button class="look-card" data-look="cinema"><div class="look-prev" style="background:linear-gradient(#123f6b,#d4b998);--sun:#ffe2a6;--sea:#093c57;filter:contrast(1.16) saturate(1.14)"></div><div class="look-name">Cinema</div></button>
+        <button class="look-card" data-look="golden"><div class="look-prev" style="background:linear-gradient(#3b4c80,#f4a261);--sun:#ffd166;--sea:#2a4d69;filter:contrast(1.12) saturate(1.24)"></div><div class="look-name">Golden</div></button>
+        <button class="look-card" data-look="storm"><div class="look-prev" style="background:linear-gradient(#1e293b,#64748b);--sun:#cbd5e1;--sea:#0f293a;filter:contrast(1.22) saturate(0.82)"></div><div class="look-name">Storm</div></button>
+      </div>
       <div class="slider-wrap">
         <div class="slider-top"><span>Water Faces</span><span id="water-faces-val">16 faces/m² (4×4)</span></div>
         <input id="water-faces-slider" type="range" min="0" max="3" step="1" value="1" />

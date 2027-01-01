@@ -65,3 +65,11 @@
 .swim-btn { width:82px; height:58px; border-radius:18px; border:2px solid rgba(255,255,255,.55); background:rgba(14,116,144,.86); color:#f0f9ff; font-size:14px; font-weight:900; touch-action:none; box-shadow:0 5px 14px rgba(0,0,0,.35); }
 .swim-btn:active { transform:scale(.93); background:#0284c7; }
 @media (orientation:landscape) { .swim-btn { width:76px; height:50px; } }
+
+.look-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:6px 0 10px; }
+.look-card { border:2px solid rgba(255,255,255,.16); border-radius:14px; overflow:hidden; background:#091e34; color:#f8fafc; padding:0; cursor:pointer; text-align:center; }
+.look-card.active { border-color:#fff0c2; box-shadow:0 0 0 2px rgba(255,240,194,.35); }
+.look-prev { height:44px; position:relative; }
+.look-prev::after { content:""; position:absolute; left:50%; top:11px; width:14px; height:14px; border-radius:50%; transform:translateX(-50%); background:var(--sun,#fff5bf); box-shadow:0 0 12px var(--sun,#fff5bf); }
+.look-prev::before { content:""; position:absolute; left:0; right:0; bottom:0; height:18px; background:var(--sea,#0c527a); }
+.look-name { font-size:11px; font-weight:800; padding:6px 4px; letter-spacing:.3px; }

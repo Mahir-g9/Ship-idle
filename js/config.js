@@ -1,6 +1,6 @@
-const APP_VERSION = "v0.1.2";
+const APP_VERSION = "v0.1.3";
     const IS_DEV_BUILD = true;
-    const state = { screen:"launch", soundOn:true, isNight:false, godMode:false, freeBuild:false, waveBoost:0 };
+    const state = { screen:"launch", soundOn:true, isNight:false, godMode:false, freeBuild:false, waveBoost:0, look:"natural" };
     const $ = (id) => document.getElementById(id);
     const toast = (m) => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 1400); };
     function sync() {

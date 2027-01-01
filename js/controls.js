@@ -73,3 +73,12 @@ if (su && sd) {
   const endSd = () => { fp.swimDown = false; };
   sd.addEventListener("pointerup", endSd); sd.addEventListener("pointercancel", endSd); sd.addEventListener("pointerleave", endSd);
 }
+
+document.querySelectorAll(".look-card").forEach((card) => {
+  card.addEventListener("click", () => {
+    document.querySelectorAll(".look-card").forEach(c => c.classList.remove("active"));
+    card.classList.add("active");
+    if (typeof applyLook === "function") applyLook(card.dataset.look);
+    toast("Look: " + card.querySelector(".look-name").textContent);
+  });
+});
