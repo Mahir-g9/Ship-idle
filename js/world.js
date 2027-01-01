@@ -167,7 +167,7 @@ const LOOK_PRESETS = {
       }
       const woodTex = new THREE.CanvasTexture(wc);
       fpSheet = new THREE.Mesh(new THREE.BoxGeometry(SHEET * 2, 0.28, SHEET * 2), new THREE.MeshStandardMaterial({ map:woodTex, bumpMap:woodTex, bumpScale:0.12, roughness:0.86, metalness:0.02, envMapIntensity:0.3 }));
-      fpSheet.receiveShadow = true; fpSc.add(fpSheet);
+      fpSheet.receiveShadow = true; window.woodMat = fpSheet.material; fpSc.add(fpSheet);
       fpRim = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(SHEET * 2, 0.29, SHEET * 2)), new THREE.LineBasicMaterial({ color:"#94a3b8" }));
       fpSheet.add(fpRim);
 

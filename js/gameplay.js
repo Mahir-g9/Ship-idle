@@ -1,6 +1,6 @@
 // === Gameplay Module v0.2.0 ===
 const MAX_STACK = 64;
-const inv = { boards: 4, stairs: 0, metal: 0, copper: 0, money: 0 };
+const inv = { boards: 0, stairs: 0, metal: 0, copper: 0, money: 0 };
 const PHASES = ["day", "night", "storm", "wave"];
 let phaseIdx = 0, phaseTimer = 0, breakResist = 0, heldItem = null;
 let shark = null, woodDrops = [], placedMeshes = [], handMesh = null, ghostMesh = null;
@@ -41,8 +41,11 @@ function updateHotbarUI() {
     ["metal", "Metal", "🔩"],
     ["copper", "Copper", "🥉"]
   ];
+  let shown = 0;
   for (const [k, label, icon] of slots) {
     const qty = inv[k] || 0;
+    if (qty <= 0) continue;
+    shown++;
     const b = document.createElement("button");
     b.className = "inv-slot" + (heldItem === k ? " active" : "");
     b.innerHTML = `<span class="inv-ic">${svgIcon(k)}</span><span class="inv-qt">${qty > 0 ? qty : ""}</span>`;
@@ -55,6 +58,7 @@ function updateHotbarUI() {
     };
     bar.appendChild(b);
   }
+  bar.classList.toggle("hidden", shown === 0);
   const pb = $("btn-place");
   if (pb) pb.classList.toggle("hidden", !heldItem || (inv[heldItem] || 0) <= 0);
   renderFullInv();
@@ -64,8 +68,11 @@ function renderFullInv() {
   const box = $("full-inv-grid"); if (!box) return;
   box.innerHTML = "";
   const all = [["boards","Board","🪵"],["stairs","Stair","🪜"],["metal","Metal","🔩"],["copper","Copper","🥉"],["money","Money","💰"]];
+  let cnt = 0;
   for (const [k, name, icon] of all) {
     const qty = inv[k] || 0;
+    if (qty <= 0) continue;
+    cnt++;
     const c = document.createElement("div");
     c.className = "full-inv-item";
     c.innerHTML = `<div class="full-inv-top">${svgIcon(k)}<span>${name}</span></div><div class="setting-sub">${qty} / ${MAX_STACK}</div>`;
@@ -77,19 +84,20 @@ function renderFullInv() {
     };
     box.appendChild(c);
   }
+  if (cnt === 0) box.innerHTML = `<div class="setting-sub" style="grid-column:1/-1;text-align:center;padding:10px 0">Empty — collect drifting wood in the sea!</div>`;
 }
 
 function buildPlaceableGeo(kind) {
   if (kind === "stairs") {
     const g = new THREE.Group();
-    const mat = new THREE.MeshStandardMaterial({ color:"#9c6639", roughness:0.84, metalness:0.04 });
+    const mat = window.woodMat || new THREE.MeshStandardMaterial({ color:"#9c6639", roughness:0.86, metalness:0.02 });
     for (let i = 0; i < 4; i++) {
       const s = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.14, 0.48), mat);
       s.position.set(0, i * 0.28, -i * 0.42); g.add(s);
     }
     return g;
   }
-  return new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.16, 1.8), new THREE.MeshStandardMaterial({ color:"#9c6639", roughness:0.84, metalness:0.04 }));
+  return new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.16, 1.8), (window.woodMat || new THREE.MeshStandardMaterial({ color:"#9c6639", roughness:0.86, metalness:0.02 })));
 }
 
 function updateHeldVisual() {
@@ -138,7 +146,7 @@ function spawnWoodDrop() {
   const a = Math.random() * Math.PI * 2, d = 6.5 + Math.random() * 10;
   const m = new THREE.Mesh(
     new THREE.BoxGeometry(1.1, 0.16, 0.55),
-    new THREE.MeshStandardMaterial({ color:"#b07440", roughness:0.86, metalness:0.02 })
+    (window.woodMat || new THREE.MeshStandardMaterial({ color:"#9c6639", roughness:0.86, metalness:0.02 }))
   );
   m.position.set(Math.cos(a) * d, WATER_Y, Math.sin(a) * d);
   m.userData = { rot: Math.random() * Math.PI };
