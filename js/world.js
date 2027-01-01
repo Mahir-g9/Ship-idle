@@ -67,10 +67,13 @@ const LOOK_PRESETS = {
       if (txt) txt.textContent = `Loading water (${sub * sub} faces/m²)...`;
       if (ld) ld.classList.remove("hidden");
       setTimeout(() => {
-        fpSea.geometry.dispose();
-        fpSea.geometry = new THREE.PlaneGeometry(180, 180, segs, segs);
-        setTimeout(() => { if (ld) ld.classList.add("hidden"); waterBusy = false; }, 120);
-      }, 45);
+        try {
+          fpSea.geometry.dispose();
+          fpSea.geometry = new THREE.PlaneGeometry(180, 180, segs, segs);
+        } finally {
+          setTimeout(() => { if (ld) ld.classList.add("hidden"); waterBusy = false; }, 80);
+        }
+      }, 30);
     }
 
     function spawnSplashes(x, y, z, count) {
