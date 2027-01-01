@@ -41,7 +41,7 @@
       fp.faceIdx = parseInt(e.target.value, 10);
       const sub = FACE_STEPS[fp.faceIdx];
       $("water-faces-val").textContent = `${sub * sub} faces/m² (${sub}×${sub})`;
-      buildWaterGeo();
+      clearTimeout(window.waterTimer); window.waterTimer = setTimeout(buildWaterGeo, 180);
     };
     $("toggle-splash").onclick = () => {
       fp.splashOn = !fp.splashOn;

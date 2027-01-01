@@ -41,10 +41,20 @@ const LOOK_PRESETS = {
       tex.dispose(); pm.dispose(); return rt.texture;
     }
 
+    let waterBusy = false;
     function buildWaterGeo() {
+      if (!fpSea || waterBusy) return;
+      waterBusy = true;
       const sub = FACE_STEPS[fp.faceIdx];
-      const segs = Math.min(96, sub * 8); // scales cleanly: 16, 32, 64, 96 segs on sea mesh
-      if (fpSea) { fpSea.geometry.dispose(); fpSea.geometry = new THREE.PlaneGeometry(180, 180, segs, segs); }
+      const segs = Math.min(96, sub * 8);
+      const ld = $("water-loader"), txt = $("water-loader-txt");
+      if (txt) txt.textContent = `Loading water (${sub * sub} faces/m²)...`;
+      if (ld) ld.classList.remove("hidden");
+      setTimeout(() => {
+        fpSea.geometry.dispose();
+        fpSea.geometry = new THREE.PlaneGeometry(180, 180, segs, segs);
+        setTimeout(() => { if (ld) ld.classList.add("hidden"); waterBusy = false; }, 120);
+      }, 45);
     }
 
     function spawnSplashes(x, y, z, count) {
@@ -242,10 +252,18 @@ const LOOK_PRESETS = {
       fpCam.position.set(fp.x, fp.y, fp.z);
       fpCam.rotation.order = "YXZ"; fpCam.rotation.y = fp.yaw; fpCam.rotation.x = fp.pitch;
 
-      // Update wave geometry (story-engine.js equation)
-      const v = fpSea.geometry.attributes.position, amp = 0.16 + state.waveBoost * 0.38;
-      for (let n = 0; n < v.count; n++) v.setZ(n, Math.sin(v.getX(n) * 0.32 + t * 2.0) * Math.cos(v.getY(n) * 0.28 + t * 1.5) * amp);
-      v.needsUpdate = true; fpSea.geometry.computeVertexNormals();
+      // View-cone wave culling: only simulate water where player is looking + nearby bubble
+      if (!waterBusy) {
+        const v = fpSea.geometry.attributes.position, amp = 0.16 + state.waveBoost * 0.38;
+        const fx = -Math.sin(fp.yaw), fz = -Math.cos(fp.yaw);
+        for (let n = 0; n < v.count; n++) {
+          const vx = v.getX(n), vy = v.getY(n), dx = vx - fp.x, dz = -vy - fp.z;
+          const dSq = dx * dx + dz * dz;
+          if (dSq > 576 && (dx * fx + dz * fz) < Math.sqrt(dSq) * 0.2) continue;
+          v.setZ(n, Math.sin(vx * 0.32 + t * 2.0) * Math.cos(vy * 0.28 + t * 1.5) * amp);
+        }
+        v.needsUpdate = true; fpSea.geometry.computeVertexNormals();
+      }
 
       // Update splash droplets (real gravity + sliding on tilted raft surface)
       const gSlideX = -Math.sin(fpSheet.rotation.z) * 12, gSlideZ = Math.sin(fpSheet.rotation.x) * 12;
