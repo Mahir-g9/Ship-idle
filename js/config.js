@@ -1,4 +1,4 @@
-const APP_VERSION = "v1.1.4";
+const APP_VERSION = "v1.1.5";
     const IS_DEV_BUILD = true;
     const state = { screen:"launch", soundOn:true, isNight:false, godMode:false, freeBuild:false, waveBoost:0, look:"natural" };
     const $ = (id) => document.getElementById(id);
@@ -45,3 +45,16 @@ window.onerror = (msg, src, ln) => {
     }).finally(() => { el.textContent = "Copied error!"; setTimeout(() => el.classList.remove("show", "err"), 1100); });
   };
 };
+
+const PREFS_KEY = "ship_idle_prefs_v1";
+function savePrefs(extra = {}) {
+  try {
+    const cur = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+    localStorage.setItem(PREFS_KEY, JSON.stringify(Object.assign(cur, {
+      soundOn: state.soundOn, isNight: state.isNight, look: state.look || "natural"
+    }, extra)));
+  } catch (e) {}
+}
+function loadPrefs() {
+  try { return JSON.parse(localStorage.getItem(PREFS_KEY) || "{}"); } catch (e) { return {}; }
+}

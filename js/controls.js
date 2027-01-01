@@ -38,13 +38,13 @@
 
     // Graphics settings
     $("water-faces-slider").oninput = (e) => {
-      fp.faceIdx = parseInt(e.target.value, 10);
+      fp.faceIdx = parseInt(e.target.value, 10); savePrefs({ faceIdx: fp.faceIdx });
       const sub = FACE_STEPS[fp.faceIdx];
       $("water-faces-val").textContent = `${sub * sub} faces/m² (${sub}×${sub})`;
       clearTimeout(window.waterTimer); window.waterTimer = setTimeout(buildWaterGeo, 180);
     };
     $("toggle-splash").onclick = () => {
-      fp.splashOn = !fp.splashOn;
+      fp.splashOn = !fp.splashOn; savePrefs({ splashOn: fp.splashOn });
       $("toggle-splash").textContent = fp.splashOn ? "ON" : "OFF";
       $("toggle-splash").classList.toggle("on", fp.splashOn);
     };
@@ -72,7 +72,7 @@ document.querySelectorAll(".look-card").forEach((card) => {
   card.addEventListener("click", () => {
     document.querySelectorAll(".look-card").forEach(c => c.classList.remove("active"));
     card.classList.add("active");
-    if (typeof applyLook === "function") applyLook(card.dataset.look);
+    if (typeof applyLook === "function") applyLook(card.dataset.look); savePrefs({ look: card.dataset.look });
     toast("Look: " + card.querySelector(".look-name").textContent);
   });
 });

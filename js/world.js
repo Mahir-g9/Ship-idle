@@ -171,6 +171,19 @@ const LOOK_PRESETS = {
       fpRim = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(SHEET * 2, 0.29, SHEET * 2)), new THREE.LineBasicMaterial({ color:"#94a3b8" }));
       fpSheet.add(fpRim);
 
+      const pf = (typeof loadPrefs === "function") ? loadPrefs() : {};
+      if (typeof pf.faceIdx === "number") fp.faceIdx = Math.max(0, Math.min(3, pf.faceIdx));
+      if (typeof pf.splashOn === "boolean") fp.splashOn = pf.splashOn;
+      if (pf.look) state.look = pf.look;
+      if (typeof pf.soundOn === "boolean") state.soundOn = pf.soundOn;
+      if (typeof pf.isNight === "boolean") state.isNight = pf.isNight;
+      const wfSl = $("water-faces-slider"), wfVal = $("water-faces-val"), spBtn = $("toggle-splash");
+      if (wfSl) wfSl.value = String(fp.faceIdx);
+      if (wfVal) { const sub = FACE_STEPS[fp.faceIdx]; wfVal.textContent = `${sub * sub} faces/m² (${sub}×${sub})`; }
+      if (spBtn) { spBtn.textContent = fp.splashOn ? "ON" : "OFF"; spBtn.classList.toggle("on", fp.splashOn); }
+      document.querySelectorAll(".look-card").forEach(c => c.classList.toggle("active", c.dataset.look === state.look));
+      if (typeof buildWaterGeo === "function") buildWaterGeo();
+      if (typeof applyLook === "function" && !state.isNight) applyLook(state.look || "natural");
       resizeFP(); fp.lastT = performance.now(); requestAnimationFrame(tickFP);
     }
 
