@@ -1,6 +1,6 @@
 // === Gameplay Module v0.2.0 ===
 const MAX_STACK = 64;
-const inv = { boards: 0, stairs: 0, metal: 0, copper: 0, money: 0 };
+const inv = { rod: 1, boards: 0, stairs: 0, metal: 0, copper: 0, money: 0 };
 const PHASES = ["day", "night", "storm", "wave"];
 let phaseIdx = 0, phaseTimer = 0, breakResist = 0, heldItem = null;
 let shark = null, woodDrops = [], placedMeshes = [], handMesh = null, ghostMesh = null;
@@ -36,7 +36,7 @@ function updateHotbarUI() {
   const bar = $("inv-slots"); if (!bar) return;
   bar.innerHTML = "";
   bar.classList.remove("hidden");
-  const owned = [["boards","Board"],["stairs","Stair"],["metal","Metal"],["copper","Copper"],["money","Money"]].filter(([k]) => (inv[k] || 0) > 0);
+  const owned = [["rod","Fishing Rod"],["boards","Board"],["stairs","Stair"],["metal","Metal"],["copper","Copper"],["money","Money"]].filter(([k]) => (inv[k] || 0) > 0);
   for (let i = 0; i < 4; i++) {
     const b = document.createElement("button");
     const entry = owned[i];
@@ -46,7 +46,7 @@ function updateHotbarUI() {
       b.innerHTML = `<span class="inv-ic">${svgIcon(k)}</span><span class="inv-qt">${qty}</span>`;
       b.onclick = (e) => {
         e.stopPropagation();
-        if (k !== "boards" && k !== "stairs") return toast(`${label}: ${qty}/${MAX_STACK}`);
+        if (k !== "boards" && k !== "stairs" && k !== "rod") return toast(`${label}: ${qty}/${MAX_STACK}`);
         heldItem = heldItem === k ? null : k;
         updateHotbarUI(); updateHeldVisual();
       };
@@ -57,14 +57,15 @@ function updateHotbarUI() {
     bar.appendChild(b);
   }
   const pb = $("btn-place");
-  if (pb) pb.classList.toggle("hidden", !heldItem || (inv[heldItem] || 0) <= 0);
+  if (pb) pb.classList.toggle("hidden", !heldItem || heldItem === "rod" || (inv[heldItem] || 0) <= 0);
+  const fb = $("btn-fish"); if (fb) fb.classList.toggle("hidden", heldItem !== "rod");
   renderFullInv();
 }
 
 function renderFullInv() {
   const box = $("full-inv-grid"); if (!box) return;
   box.innerHTML = "";
-  const owned = [["boards","Board"],["stairs","Stair"],["metal","Metal"],["copper","Copper"],["money","Money"]].filter(([k]) => (inv[k] || 0) > 0);
+  const owned = [["rod","Fishing Rod"],["boards","Board"],["stairs","Stair"],["metal","Metal"],["copper","Copper"],["money","Money"]].filter(([k]) => (inv[k] || 0) > 0);
   for (let i = 0; i < 12; i++) {
     const c = document.createElement("div");
     const entry = owned[i];
@@ -74,7 +75,7 @@ function renderFullInv() {
       c.innerHTML = `<span class="inv-ic">${svgIcon(k)}</span><span class="inv-qt">${qty}</span>`;
       c.title = `${name} (${qty}/${MAX_STACK})`;
       c.onclick = () => {
-        if (k === "boards" || k === "stairs") {
+        if (k === "boards" || k === "stairs" || k === "rod") {
           heldItem = k; updateHotbarUI(); updateHeldVisual();
           $("modal-inv").classList.add("hidden");
         } else {
@@ -105,7 +106,13 @@ function updateHeldVisual() {
   if (!fpCam || !fpSc) return;
   if (handMesh) { fpCam.remove(handMesh); handMesh = null; }
   if (ghostMesh) { fpSc.remove(ghostMesh); ghostMesh = null; }
-  if (!heldItem) return;
+  if (!heldItem || heldItem === "rod") {
+    if (heldItem === "rod") {
+      handMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 1.5, 6), new THREE.MeshStandardMaterial({ color:"#8c5d33", roughness:0.8 }));
+      handMesh.position.set(0.45, -0.22, -0.72); handMesh.rotation.set(-0.65, 0, 0.25); fpCam.add(handMesh);
+    }
+    return;
+  }
   // Held item in right hand
   handMesh = buildPlaceableGeo(heldItem);
   handMesh.scale.setScalar(0.32);
@@ -171,7 +178,7 @@ function spawnShark() {
   const eyeGeo = new THREE.SphereGeometry(0.06, 6, 6), eyeMat = new THREE.MeshBasicMaterial({ color:"#ff2a2a" });
   const eL = new THREE.Mesh(eyeGeo, eyeMat); eL.position.set(-0.28, 0.14, 1.15);
   const eR = eL.clone(); eR.position.x = 0.28; grp.add(eL, eR);
-  grp.userData = { angle: Math.random() * Math.PI * 2, dist: 15 };
+  grp.userData = { angle: Math.random() * Math.PI * 2, dist: 15, hp: 40, ripT: 0 };
   fpSc.add(grp); shark = grp;
   toast("⚠️ Shark spotted nearby!");
 }
@@ -180,14 +187,14 @@ function tickGameplay(dt, t) {
   if (!fpSc || !fpCam) return;
   // Auto Day -> Night -> Storm -> Wave cycle (22s each)
   phaseTimer += dt;
-  if (phaseTimer > 22) {
+  if (phaseTimer > 60) {
     phaseTimer = 0; phaseIdx = (phaseIdx + 1) % PHASES.length;
     const ph = PHASES[phaseIdx];
     state.isNight = (ph === "night");
     if (ph === "storm") { state.waveBoost = 0.75; if (Math.random() > breakResist && placedMeshes.length) { const br = placedMeshes.pop(); fpSc.remove(br); toast("Storm broke a board!"); } }
     if (ph === "wave") state.waveBoost = 0.55;
     if (typeof applyLook === "function" && ph !== "night") applyLook(ph === "storm" ? "storm" : (ph === "wave" ? "cinema" : "natural"));
-    toast("Weather: " + ph.toUpperCase());
+    // silent smooth weather transition
   }
 
   // Spawn drifting wood pieces
@@ -225,9 +232,32 @@ function tickGameplay(dt, t) {
     if (shark) {
       shark.position.y = WATER_Y + waveH(shark.position.x, shark.position.z, t) - 0.1;
       shark.rotation.z = Math.sin(t * 5) * 0.07;
+      u.ripT = (u.ripT || 0) - dt;
+      if (u.ripT <= 0 && typeof ripples !== "undefined" && fpSc) {
+        u.ripT = 0.45;
+        const rm = new THREE.Mesh(
+          new THREE.RingGeometry(0.45, 0.82, 20),
+          new THREE.MeshBasicMaterial({ color:"#e0f2fe", transparent:true, opacity:0.6, side:THREE.DoubleSide, depthWrite:false })
+        );
+        rm.rotation.x = -Math.PI / 2; rm.position.set(shark.position.x, WATER_Y + 0.08, shark.position.z);
+        rm.userData = { life: 1.1, max: 1.1 }; fpSc.add(rm); ripples.push(rm);
+      }
     }
   }
 
+  const bb = $("btn-break");
+  if (bb && fpCam) {
+    let canBrk = false;
+    if (placedMeshes.length > 0) {
+      const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(fpCam.quaternion).normalize();
+      const org = new THREE.Vector3(fp.x, fp.y, fp.z);
+      for (let i = 0; i < placedMeshes.length; i++) {
+        const to = placedMeshes[i].position.clone().sub(org);
+        if (to.length() < 7.5 && to.normalize().dot(fwd) > 0.78) { canBrk = true; break; }
+      }
+    }
+    bb.classList.toggle("hidden", !canBrk);
+  }
   // Update 50% transparent placement ghost
   if (ghostMesh && heldItem) {
     const fwdX = -Math.sin(fp.yaw), fwdZ = -Math.cos(fp.yaw);
@@ -235,4 +265,28 @@ function tickGameplay(dt, t) {
     lastPlacedAngle = calcPlaceAngle();
     ghostMesh.rotation.set(lastPlacedAngle, fp.yaw, 0);
   }
+}
+
+function breakTargeted() {
+  if (!fpSc || !fpCam || placedMeshes.length === 0) return;
+  const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(fpCam.quaternion).normalize();
+  const origin = new THREE.Vector3(fp.x, fp.y, fp.z);
+  let best = -1, bestD = 7.5;
+  for (let i = 0; i < placedMeshes.length; i++) {
+    const to = placedMeshes[i].position.clone().sub(origin);
+    const d = to.length();
+    if (d < bestD && to.normalize().dot(fwd) > 0.78) { bestD = d; best = i; }
+  }
+  if (best >= 0) {
+    const m = placedMeshes.splice(best, 1)[0];
+    fpSc.remove(m); addInv("boards", 1); toast("+1 Board (broken)");
+  }
+}
+function castFishingRod() {
+  if (heldItem !== "rod") return;
+  const r = Math.random();
+  if (r < 0.5) { addInv("boards", 1); toast("Caught +1 Board"); }
+  else if (r < 0.74) { addInv("money", 2); toast("Caught +2 Money"); }
+  else if (r < 0.9) { addInv("metal", 1); toast("Caught +1 Metal"); }
+  else { addInv("copper", 1); toast("Caught +1 Copper"); }
 }

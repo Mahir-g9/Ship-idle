@@ -10,7 +10,7 @@ let crewMeshes = [], deckProps = [], pirates = [], bolts = [], bossMesh = null;
 
 function updateStoryHUD() {
   const chip = $("story-chip"), hf = $("hull-fill"), ht = $("hull-txt");
-  if (chip) { const a = STORY_ACTS[game.act - 1]; chip.textContent = a ? (a.name + " | Crew " + game.crew + "/4") : "Escaped!"; }
+  if (chip) chip.textContent = "";
   if (hf) hf.style.width = Math.max(0, (game.hull / game.maxHull) * 100).toFixed(0) + "%";
   if (ht) ht.textContent = "Hull " + Math.ceil(game.hull) + "%";
   const bw = $("boss-wrap");
@@ -145,8 +145,11 @@ function tickStoryCombat(dt, t) {
     const b = bolts[i], u = b.userData; u.life -= dt;
     b.position.x += u.vx * dt; b.position.y += u.vy * dt; b.position.z += u.vz * dt;
     let hit = false;
-    if (shark && b.position.distanceTo(shark.position) < 2.1) {
-      fpSc.remove(shark); shark = null; sharkSpawnT = 14; addInv("money", 3); addInv("metal", 1); toast("Shark defeated!"); hit = true;
+    if (shark && b.position.distanceTo(shark.position) < 2.3) {
+      shark.userData.hp = (shark.userData.hp ?? 40) - 10; hit = true;
+      if (shark.userData.hp <= 0) {
+        fpSc.remove(shark); shark = null; sharkSpawnT = 14; addInv("money", 3); addInv("metal", 1); toast("Shark defeated!");
+      }
     }
     if (!hit) for (let j = pirates.length - 1; j >= 0; j--) {
       if (b.position.distanceTo(pirates[j].position) < 2.8) {

@@ -9,6 +9,7 @@ const ICONS = {
   up:     `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>`,
   down:   `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
   upgrade:`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/></svg>`,
+  rod:    `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e2c78c" stroke-width="2.1" stroke-linecap="round"><path d="M4 20L17 5"/><path d="M17 5Q20 9 19 15" stroke="#cbd5e1" stroke-width="1.3"/><circle cx="19" cy="16.5" r="1.4" fill="#93a4b5" stroke="none"/></svg>`,
   more:   `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>`
 };
 const svgIcon = (name) => ICONS[name] || "";

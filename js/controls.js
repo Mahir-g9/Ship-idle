@@ -121,7 +121,7 @@ $("trade-reinforce").onclick = () => { if (spendInv("boards", 3)) { breakResist 
 $("trade-buy-board").onclick = () => { if (spendInv("money", 2)) { addInv("boards", 1); toast("Bought 1 Board!"); } else toast("Need 2 Money"); };
 addEventListener("load", () => { updateResourceUI(); updateHotbarUI(); });
 
-$("btn-fire").onclick=(e)=>{e.stopPropagation();if(typeof fireWeapon==="function")fireWeapon();};
+$("btn-fire").addEventListener("pointerdown",(e)=>{e.stopPropagation();e.preventDefault();if(typeof fireWeapon==="function")fireWeapon();});
 $("trade-lantern").onclick=()=>{if(spendInv("boards",2)){game.lanterns++;rebuildDeckProps();advanceActCheck();toast("Lantern built!");}else toast("Need 2 Boards");};
 $("trade-motor").onclick=()=>{if(spendInv("boards",3)){game.motors++;rebuildDeckProps();advanceActCheck();toast("Motor built!");}else toast("Need 3 Boards");};
 $("trade-bunk").onclick=()=>{if(game.crew>=4)return toast("Max 4 Crew!");if(spendInv("boards",4)){game.bunks++;game.crew++;rebuildDeckProps();advanceActCheck();toast("Crewmate rescued!");}else toast("Need 4 Boards");};
@@ -136,3 +136,6 @@ addEventListener("load",()=>{if(typeof updateStoryHUD==="function")updateStoryHU
 setInterval(() => { if (typeof state !== "undefined" && state.screen === "game") saveGameState(); }, 1500);
 document.addEventListener("visibilitychange", () => { if (document.hidden) saveGameState(); });
 addEventListener("pagehide", () => saveGameState());
+
+if($("btn-break"))$("btn-break").addEventListener("pointerdown",(e)=>{e.stopPropagation();e.preventDefault();if(typeof breakTargeted==="function")breakTargeted();});
+if($("btn-fish"))$("btn-fish").addEventListener("pointerdown",(e)=>{e.stopPropagation();e.preventDefault();if(typeof castFishingRod==="function")castFishingRod();});
