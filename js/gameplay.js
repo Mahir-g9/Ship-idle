@@ -58,7 +58,8 @@ function updateHotbarUI() {
   }
   const pb = $("btn-place");
   if (pb) pb.classList.toggle("hidden", !heldItem || heldItem === "rod" || (inv[heldItem] || 0) <= 0);
-  const fb = $("btn-fish"); if (fb) fb.classList.toggle("hidden", heldItem !== "rod");
+  const fb = $("btn-fish"); if (fb) fb.classList.add("hidden");
+  if (typeof updateActionLabels === "function") updateActionLabels();
   renderFullInv();
 }
 
@@ -108,8 +109,7 @@ function updateHeldVisual() {
   if (ghostMesh) { fpSc.remove(ghostMesh); ghostMesh = null; }
   if (!heldItem || heldItem === "rod") {
     if (heldItem === "rod") {
-      handMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 1.5, 6), new THREE.MeshStandardMaterial({ color:"#8c5d33", roughness:0.8 }));
-      handMesh.position.set(0.45, -0.22, -0.72); handMesh.rotation.set(-0.65, 0, 0.25); fpCam.add(handMesh);
+      const rg = new THREE.Group(); const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.036, 1.7, 7), new THREE.MeshStandardMaterial({ color:"#8c5d33", roughness:0.75 })); sh.position.y = 0.5; rg.add(sh); const rl = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.09, 10), new THREE.MeshStandardMaterial({ color:"#64748b", metalness:0.7, roughness:0.3 })); rl.rotation.z = Math.PI/2; rl.position.set(0,-0.08,0.06); rg.add(rl); handMesh = rg; handMesh.position.set(0.44, -0.26, -0.68); handMesh.rotation.set(-0.72, 0.1, 0.08); fpCam.add(handMesh);
     }
     return;
   }
@@ -184,6 +184,8 @@ function spawnShark() {
 }
 
 function tickGameplay(dt, t) {
+  if (typeof tickRodRope === "function") tickRodRope(dt, t);
+  if (typeof updateActionLabels === "function") updateActionLabels();
   if (!fpSc || !fpCam) return;
   // Auto Day -> Night -> Storm -> Wave cycle (22s each)
   phaseTimer += dt;
@@ -256,7 +258,7 @@ function tickGameplay(dt, t) {
         if (to.length() < 7.5 && to.normalize().dot(fwd) > 0.78) { canBrk = true; break; }
       }
     }
-    bb.classList.toggle("hidden", !canBrk);
+    bb.classList.add("hidden"); const brb = $("btn-br-break"); if (brb) brb.classList.toggle("hidden", !canBrk);
   }
   // Update 50% transparent placement ghost
   if (ghostMesh && heldItem) {
@@ -289,4 +291,106 @@ function castFishingRod() {
   else if (r < 0.74) { addInv("money", 2); toast("Caught +2 Money"); }
   else if (r < 0.9) { addInv("metal", 1); toast("Caught +1 Metal"); }
   else { addInv("copper", 1); toast("Caught +1 Copper"); }
+}
+
+// === Realistic 3D Fishing Rod + 12-point Rope Physics ===
+const rodState = { active:false, flying:false, inWater:false, pos:new THREE.Vector3(), vel:new THREE.Vector3() };
+let fishLine = null, bobberMesh = null, rodTipLocal = new THREE.Vector3(0.42, 0.38, -1.62);
+
+function ensureRodRig() {
+  if (!fpSc || fishLine) return;
+  const pts = new Float32Array(12 * 3);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pts, 3));
+  fishLine = new THREE.Line(geo, new THREE.LineBasicMaterial({ color:"#e2e8f0", transparent:true, opacity:0.88 }));
+  fishLine.frustumCulled = false; fishLine.visible = false; fpSc.add(fishLine);
+  bobberMesh = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), new THREE.MeshStandardMaterial({ color:"#dc2626", roughness:0.35 }));
+  bobberMesh.visible = false; fpSc.add(bobberMesh);
+}
+
+function updateActionLabels() {
+  const ab = $("btn-br-attack"), jb = $("btn-br-jump");
+  if (ab) {
+    if (heldItem === "rod") {
+      ab.textContent = (rodState.active || rodState.flying) ? "REEL" : "CAST";
+      ab.className = "act-btn cast";
+    } else {
+      ab.textContent = "ATTACK";
+      ab.className = "act-btn danger";
+    }
+  }
+  if (jb) jb.classList.toggle("hidden", !!fp.inWater);
+}
+
+function triggerRodAction() {
+  ensureRodRig();
+  if (!rodState.active && !rodState.flying) {
+    // Cast bobber forward along camera look direction
+    const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(fpCam.quaternion).normalize();
+    rodState.pos.set(fp.x, fp.y + 0.1, fp.z).addScaledVector(dir, 0.9);
+    rodState.vel.set(dir.x * 14, Math.max(4.5, dir.y * 12 + 4.8), dir.z * 14);
+    rodState.flying = true; rodState.active = false; rodState.inWater = false;
+    bobberMesh.visible = true; fishLine.visible = true;
+    updateActionLabels();
+  } else {
+    // Reel back in! Pull any drifting wood touched along the way
+    let caught = 0;
+    for (let i = woodDrops.length - 1; i >= 0; i--) {
+      const wd = woodDrops[i];
+      if (wd.position.distanceTo(rodState.pos) < 3.6) {
+        fpSc.remove(wd); woodDrops.splice(i, 1); addInv("boards", 1); caught++;
+      }
+    }
+    if (caught > 0) toast(`Reeled +${caught} Board!`);
+    else if (rodState.inWater) {
+      const r = Math.random();
+      if (r < 0.48) { addInv("boards", 1); toast("Reeled +1 Board"); }
+      else if (r < 0.72) { addInv("money", 2); toast("Reeled +2 Money"); }
+      else if (r < 0.88) { addInv("metal", 1); toast("Reeled +1 Metal"); }
+      else { addInv("copper", 1); toast("Reeled +1 Copper"); }
+    }
+    rodState.flying = false; rodState.active = false; rodState.inWater = false;
+    bobberMesh.visible = false; fishLine.visible = false;
+    updateActionLabels();
+  }
+}
+
+function tickRodRope(dt, t) {
+  if (!fishLine || !bobberMesh || (!rodState.flying && !rodState.active)) return;
+  if (heldItem !== "rod") {
+    rodState.flying = false; rodState.active = false;
+    fishLine.visible = false; bobberMesh.visible = false; updateActionLabels(); return;
+  }
+  if (rodState.flying) {
+    rodState.vel.y -= 13.5 * dt;
+    rodState.pos.addScaledVector(rodState.vel, dt);
+    const wy = WATER_Y + waveH(rodState.pos.x, rodState.pos.z, t);
+    if (rodState.pos.y <= wy) {
+      rodState.pos.y = wy; rodState.flying = false; rodState.active = true; rodState.inWater = true;
+      if (typeof spawnSplashes === "function") spawnSplashes(rodState.pos.x, wy, rodState.pos.z, 5);
+      updateActionLabels();
+    }
+  } else if (rodState.inWater) {
+    rodState.pos.y = WATER_Y + waveH(rodState.pos.x, rodState.pos.z, t) + 0.04;
+    // Gently drift any wood touching the bobber toward the player
+    for (const wd of woodDrops) {
+      if (wd.position.distanceTo(rodState.pos) < 3.0) {
+        wd.position.x += (fp.x - wd.position.x) * dt * 1.4;
+        wd.position.z += (fp.z - wd.position.z) * dt * 1.4;
+      }
+    }
+  }
+  bobberMesh.position.copy(rodState.pos);
+  // Update 12-point hanging catenary rope between rod tip & bobber
+  const tip = rodTipLocal.clone().applyMatrix4(fpCam.matrixWorld);
+  const pa = fishLine.geometry.attributes.position;
+  for (let i = 0; i < 12; i++) {
+    const u = i / 11;
+    const x = tip.x + (rodState.pos.x - tip.x) * u;
+    const z = tip.z + (rodState.pos.z - tip.z) * u;
+    const sag = Math.sin(u * Math.PI) * (rodState.inWater ? 0.65 : 0.28);
+    const y = tip.y + (rodState.pos.y - tip.y) * u - sag + Math.sin(t * 4 + u * 5) * 0.02;
+    pa.setXYZ(i, x, y, z);
+  }
+  pa.needsUpdate = true;
 }

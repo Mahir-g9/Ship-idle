@@ -139,3 +139,12 @@ addEventListener("pagehide", () => saveGameState());
 
 if($("btn-break"))$("btn-break").addEventListener("pointerdown",(e)=>{e.stopPropagation();e.preventDefault();if(typeof breakTargeted==="function")breakTargeted();});
 if($("btn-fish"))$("btn-fish").addEventListener("pointerdown",(e)=>{e.stopPropagation();e.preventDefault();if(typeof castFishingRod==="function")castFishingRod();});
+
+if ($("btn-br-jump")) $("btn-br-jump").addEventListener("pointerdown", (e) => { e.stopPropagation(); e.preventDefault(); fp.jumpHeld = true; if (fp.onGround && !fp.inWater) { fp.vy = JUMP; fp.onGround = false; } });
+if ($("btn-br-jump")) { const ej = () => { fp.jumpHeld = false; }; $("btn-br-jump").addEventListener("pointerup", ej); $("btn-br-jump").addEventListener("pointercancel", ej); }
+if ($("btn-br-break")) $("btn-br-break").addEventListener("pointerdown", (e) => { e.stopPropagation(); e.preventDefault(); if (typeof breakTargeted === "function") breakTargeted(); });
+if ($("btn-br-attack")) $("btn-br-attack").addEventListener("pointerdown", (e) => {
+  e.stopPropagation(); e.preventDefault();
+  if (heldItem === "rod") { if (typeof triggerRodAction === "function") triggerRodAction(); }
+  else if (typeof fireWeapon === "function") fireWeapon();
+});
