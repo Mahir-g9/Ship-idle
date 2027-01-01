@@ -50,12 +50,6 @@
     };
 
     // Fullscreen & responsive resize
-    $("btn-fullscreen").onclick = () => {
-      const el = document.documentElement;
-      if (!document.fullscreenElement && !document.webkitFullscreenElement) (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el);
-      else (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
-      setTimeout(() => { resize(); resizeFP(); }, 150);
-    };
     addEventListener("resize", () => { resize(); resizeFP(); });
     addEventListener("orientationchange", () => setTimeout(() => { resize(); resizeFP(); }, 180));
     document.addEventListener("fullscreenchange", () => setTimeout(() => { resize(); resizeFP(); }, 120));
