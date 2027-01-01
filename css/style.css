@@ -289,3 +289,19 @@ body.swimming #br-actions { bottom:calc(env(safe-area-inset-bottom) + 170px); }
 #modal-settings button.on, #modal-settings button.active { background:#a5ecce; box-shadow:0 4px 0 #357a77; }
 #modal-settings .close-btn { background:#f8a6a6; box-shadow:0 4px 0 #a8465a; }
 #modal-settings input[type=range] { accent-color:#f59a9a; }
+
+/* === v6.1.0 bright controls and landscape === */
+.art-btn, #btn-place.art-btn { background:linear-gradient(#ffd9a0,#ffb454); color:#41202c; border:none; border-top:3px solid rgba(255,255,255,.7); box-shadow:0 5px 0 #a85f22; }
+#btn-br-jump.art-btn { background:linear-gradient(#fff3d2,#ffe4ad); box-shadow:0 5px 0 #b9795a; }
+#btn-br-attack.art-btn { background:linear-gradient(#ffc4c0,#f57f7f); box-shadow:0 5px 0 #a8465a; }
+#btn-place.art-btn { background:linear-gradient(#bff8d8,#74dbb6); box-shadow:0 5px 0 #357a77; }
+@media (orientation:landscape) {
+  #res-hud { display:flex; flex-direction:row; flex-wrap:wrap; gap:6px; max-width:52vw; }
+  #res-hud .res-chip { padding:5px 10px 5px 6px; font-size:12px; }
+  #mode-bar { left:auto; right:calc(50% + 165px); bottom:calc(env(safe-area-inset-bottom) + 8px); flex-direction:row; }
+  #mode-bar button { width:52px; height:52px; }
+  #br-actions { flex-direction:row; align-items:flex-end; gap:8px; right:14px; bottom:calc(env(safe-area-inset-bottom) + 10px); }
+  .art-btn, #btn-place.art-btn { min-width:66px; height:60px; }
+  #q-track { top:calc(env(safe-area-inset-top) + 62px); max-width:240px; }
+  #raid-chip { top:calc(env(safe-area-inset-top) + 112px); max-width:260px; }
+}

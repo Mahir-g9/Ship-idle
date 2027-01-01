@@ -36,7 +36,7 @@
 
   const rings = [], geo = new THREE.RingGeometry(0.95, 1, 72);
   function wave(x, z, from, to) {
-    addRipple(x, z, from > 1 ? 0.22 : 0.3, from > 1);
+    addRipple(x, z, from > 1 ? 0.07 : 0.3, from > 1);
   }
   let ground = true, water = false, vy = 0, last = performance.now();
   (function tick(now) {

@@ -126,7 +126,9 @@
       const b = new THREE.Box3().setFromObject(s);
       if (fp.x > b.min.x - 0.15 && fp.x < b.max.x + 0.15 && fp.z > b.min.z - 0.15 && fp.z < b.max.z + 0.15 && b.max.y <= feet + 0.45) floor = Math.max(floor, b.max.y);
     }));
-    if (fp.vy <= 0 && feet <= floor + 0.08) { fp.y = floor + EYE; fp.vy = 0; fp.onGround = true; }
+    const stick = fp.stood ? 0.3 : 0.08;
+    fp.stood = fp.vy <= 0 && feet <= floor + stick;
+    if (fp.stood) { fp.y = floor + EYE; fp.vy = 0; fp.onGround = true; fpCam.position.y = fp.y; }
   };
   document.getElementById("btn-inv-more").addEventListener("click", () => renderFullInv());
   if (fpSheet) rebuildDeckProps();
@@ -155,5 +157,20 @@
       fpSc.remove(m); placedMeshes.splice(placedMeshes.indexOf(m), 1); addInv("boards", 1);
     });
     localStorage.setItem(KEY, "1");
+  }, 700);
+})();
+
+;(function retidy() {
+  try { if (localStorage.getItem("shipidle-tidy2")) return; } catch (e) { return; }
+  const timer = setInterval(() => {
+    if (state.screen === "launch" || !placedMeshes.every(m => m.userData.l)) return;
+    clearInterval(timer);
+    placedMeshes.forEach(m => {
+      const l = m.userData.l;
+      if (m.isGroup || new THREE.Vector3(0, 1, 0).applyQuaternion(l.q).y < 0.95) return;
+      l.p.x = Math.round(l.p.x / 1.8) * 1.8; l.p.z = Math.round(l.p.z / 1.8) * 1.8;
+      l.q.setFromEuler(new THREE.Euler(0, 0, 0));
+    });
+    localStorage.setItem("shipidle-tidy2", "1");
   }, 700);
 })();
