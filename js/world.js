@@ -272,7 +272,7 @@ const LOOK_PRESETS = {
       for (const cl of fpClouds) { cl.position.x += cl.userData.spd * dt; if (cl.position.x > 135) cl.position.x = -135; }
       const skyHex = state.isNight ? "#0d2542" : "#b8dff5";
       fpSc.background.set(skyHex); fpSc.fog.color.set(skyHex);
-      if (!state.isNight && fpSc.userData.skyMat && state.look) { const lp = LOOK_PRESETS[state.look]; fpR.toneMappingExposure = lp.exp; fpHemi.intensity = lp.hi; fpDir.intensity = lp.di; } else if (fpSc.userData.skyMat) {
+      if (!state.isNight && fpSc.userData.skyMat && state.look) { const lp = LOOK_PRESETS[state.look] || LOOK_PRESETS.natural; fpR.toneMappingExposure = lp.exp; fpHemi.intensity = lp.hi; fpDir.intensity = lp.di; } else if (fpSc.userData.skyMat) {
         const u = fpSc.userData.skyMat.uniforms;
         u.uTop.value.set(state.isNight ? "#040d1d" : "#1f5fa8");
         u.uMid.value.set(state.isNight ? "#0f2e52" : "#69b4e3");

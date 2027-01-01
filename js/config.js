@@ -1,4 +1,4 @@
-const APP_VERSION = "v0.1.4";
+const APP_VERSION = "v0.1.5";
     const IS_DEV_BUILD = true;
     const state = { screen:"launch", soundOn:true, isNight:false, godMode:false, freeBuild:false, waveBoost:0, look:"natural" };
     const $ = (id) => document.getElementById(id);
@@ -33,3 +33,5 @@ const APP_VERSION = "v0.1.4";
     $("cheat-wave").onclick = () => { state.waveBoost = 1; $("modal-cheats").classList.add("hidden"); toast("Big wave!"); };
     $("cheat-god").onclick = () => { state.godMode = !state.godMode; sync(); };
     $("cheat-free").onclick = () => { state.freeBuild = !state.freeBuild; sync(); };
+
+window.onerror = (msg, src, ln) => { const t = document.getElementById("toast"); if (t) { t.textContent = "ERR L" + ln + ": " + msg; t.classList.add("show"); } };
