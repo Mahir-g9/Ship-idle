@@ -68,9 +68,11 @@
       <div id="breath-label">Breath 5.0s</div>
       <div id="breath-bar"><div id="breath-fill"></div></div>
     </div>
+    <div id="res-hud"></div>
     <div class="game-top">
       <div></div>
       <div class="game-top-right">
+        <button class="icon-btn" id="btn-upgrade" aria-label="Upgrade" title="Upgrade & Trade">▲</button>
         <button class="icon-btn" id="btn-fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
         <button class="icon-btn" id="btn-pause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg></button>
       </div>
@@ -81,6 +83,12 @@
       <button class="swim-btn" id="btn-swim-down" aria-label="Swim down">▼ DOWN</button>
     </div>
     <button id="btn-jump" aria-label="Jump">JUMP</button>
+      <div id="dyn-joy" class="hidden"><div id="dyn-joy-knob"></div></div>
+    <button id="btn-place" class="hidden">PLACE</button>
+    <div id="inv-wrap">
+      <div id="inv-slots"></div>
+      <button id="btn-inv-more" aria-label="Full inventory">⋯</button>
+    </div>
   </section>
 
   
@@ -129,12 +137,30 @@
     </div>
   </div>
     <div id="water-loader" class="hidden"><div class="w-spin"></div><span id="water-loader-txt">Loading water...</span></div>
+  
+  <div class="modal-backdrop hidden" id="modal-inv">
+    <div class="modal-card">
+      <div class="modal-header"><h2 class="modal-title">Inventory (Max 64/stack)</h2><button class="close-btn" id="close-inv">×</button></div>
+      <div class="full-inv-grid" id="full-inv-grid"></div>
+    </div>
+  </div>
+  <div class="modal-backdrop hidden" id="modal-upgrade">
+    <div class="modal-card">
+      <div class="modal-header"><h2 class="modal-title">Upgrade & Trade</h2><button class="close-btn" id="close-upgrade">×</button></div>
+      <div class="pause-stack">
+        <button class="menu-row-btn primary" id="trade-stair">Trade 2 Boards → 1 Stair</button>
+        <button class="menu-row-btn" id="trade-reinforce">Reinforce Raft (3 Boards)</button>
+        <button class="menu-row-btn" id="trade-buy-board">Buy 1 Board (2 Money)</button>
+      </div>
+    </div>
+  </div>
   <div id="toast"></div>
 
   
   <script src="js/config.js"></script>
   <script src="js/bg-ocean.js"></script>
   <script src="js/world.js"></script>
+  <script src="js/gameplay.js"></script>
   <script src="js/controls.js"></script>
 
 </body>

@@ -82,3 +82,47 @@ document.querySelectorAll(".look-card").forEach((card) => {
     toast("Look: " + card.querySelector(".look-name").textContent);
   });
 });
+
+// === v0.2.0 Split-screen touch: Left = dynamic joystick, Right tap = JUMP, Right drag = LOOK ===
+const dJoy = $("dyn-joy"), dKnob = $("dyn-joy-knob");
+let rDownT = 0, rMoved = false;
+cvLook.addEventListener("pointerdown", (e) => {
+  if (fp.paused) return;
+  if (e.clientX < window.innerWidth * 0.5) {
+    fp.joyId = e.pointerId; fp.jx0 = e.clientX; fp.jy0 = e.clientY;
+    dJoy.style.left = e.clientX + "px"; dJoy.style.top = e.clientY + "px";
+    dJoy.classList.remove("hidden"); dKnob.style.transform = "translate(0,0)";
+    cvLook.setPointerCapture(e.pointerId);
+  } else {
+    rDownT = performance.now(); rMoved = false;
+  }
+});
+cvLook.addEventListener("pointermove", (e) => {
+  if (e.pointerId === fp.joyId) {
+    let dx = e.clientX - fp.jx0, dy = e.clientY - fp.jy0;
+    const d = Math.hypot(dx, dy), mx = 38;
+    if (d > mx) { dx = (dx / d) * mx; dy = (dy / d) * mx; }
+    dKnob.style.transform = `translate(${dx}px,${dy}px)`;
+    fp.jx = dx / mx; fp.jy = dy / mx;
+  } else if (e.pointerId === fp.lookId) {
+    rMoved = true;
+  }
+});
+const endDyn = (e) => {
+  if (e.pointerId === fp.joyId) {
+    fp.joyId = null; fp.jx = 0; fp.jy = 0; dJoy.classList.add("hidden");
+  } else if (e.clientX >= window.innerWidth * 0.5 && !rMoved && (performance.now() - rDownT) < 260 && fp.onGround && !fp.inWater) {
+    fp.vy = JUMP; fp.onGround = false;
+  }
+};
+cvLook.addEventListener("pointerup", endDyn); cvLook.addEventListener("pointercancel", endDyn);
+
+$("btn-place").onclick = () => placeHeld();
+$("btn-inv-more").onclick = () => { renderFullInv(); $("modal-inv").classList.remove("hidden"); };
+$("close-inv").onclick = () => $("modal-inv").classList.add("hidden");
+$("btn-upgrade").onclick = () => $("modal-upgrade").classList.remove("hidden");
+$("close-upgrade").onclick = () => $("modal-upgrade").classList.add("hidden");
+$("trade-stair").onclick = () => { if (spendInv("boards", 2)) { addInv("stairs", 1); toast("Crafted 1 Stair!"); } else toast("Need 2 Boards"); };
+$("trade-reinforce").onclick = () => { if (spendInv("boards", 3)) { breakResist = Math.min(0.95, breakResist + 0.25); toast("Raft reinforced!"); } else toast("Need 3 Boards"); };
+$("trade-buy-board").onclick = () => { if (spendInv("money", 2)) { addInv("boards", 1); toast("Bought 1 Board!"); } else toast("Need 2 Money"); };
+addEventListener("load", () => { updateResourceUI(); updateHotbarUI(); });

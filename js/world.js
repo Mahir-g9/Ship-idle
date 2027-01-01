@@ -90,7 +90,7 @@ const LOOK_PRESETS = {
       fpSc.environment = fpEnv;
       fpSc.background = new THREE.Color("#87ceeb");
       fpSc.fog = new THREE.FogExp2("#87ceeb", 0.008);
-      fpCam = new THREE.PerspectiveCamera(68, 1, 0.1, 220);
+      fpCam = new THREE.PerspectiveCamera(68, 1, 0.1, 220); fpSc.add(fpCam);
       fpHemi = new THREE.HemisphereLight("#bfe0ff", "#2c5a78", 0.42); fpSc.add(fpHemi);
       fpDir = new THREE.DirectionalLight("#fff1c2", 1.05); fpDir.position.set(14, 24, 12); fpDir.castShadow = true; fpSc.add(fpDir);
       // Atmospheric Sky Dome (Rayleigh + Mie horizon gradient)
@@ -189,7 +189,8 @@ const LOOK_PRESETS = {
       requestAnimationFrame(tickFP);
       if (state.screen !== "game" || !fpR) return;
       const dt = Math.min((now - fp.lastT) / 1000, 0.05); fp.lastT = now;
-      if (fp.paused) { fpR.render(fpSc, fpCam); return; }
+      if (fp.paused) { if (typeof tickGameplay === "function") tickGameplay(dt, t);
+      fpR.render(fpSc, fpCam); return; }
       const t = now * 0.001;
 
       // Floating raft physics (sample wave heights at edges for real tilt/rotation)
