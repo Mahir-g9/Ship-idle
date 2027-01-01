@@ -337,7 +337,7 @@ function triggerRodAction() {
     let caught = 0;
     for (let i = woodDrops.length - 1; i >= 0; i--) {
       const wd = woodDrops[i];
-      if (wd.position.distanceTo(rodState.pos) < 3.6) {
+      if (wd.position.distanceTo(rodState.pos) < 0.75) {
         fpSc.remove(wd); woodDrops.splice(i, 1); addInv("boards", 1); caught++;
       }
     }
@@ -374,7 +374,7 @@ function tickRodRope(dt, t) {
     rodState.pos.y = WATER_Y + waveH(rodState.pos.x, rodState.pos.z, t) + 0.04;
     // Gently drift any wood touching the bobber toward the player
     for (const wd of woodDrops) {
-      if (wd.position.distanceTo(rodState.pos) < 3.0) {
+      if (wd.position.distanceTo(rodState.pos) < 0.75) {
         wd.position.x += (fp.x - wd.position.x) * dt * 1.4;
         wd.position.z += (fp.z - wd.position.z) * dt * 1.4;
       }
