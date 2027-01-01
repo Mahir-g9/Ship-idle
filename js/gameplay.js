@@ -20,7 +20,7 @@ function spendInv(key, amt) {
 
 function updateResourceUI() {
   const box = $("res-hud"); if (!box) return;
-  const defs = [["boards","Boards","🪵"],["metal","Metal","🔩"],["copper","Copper","🥉"],["money","Money","💰"]];
+  const defs = [["boards","Wood","🪵"],["metal","Metal","🔩"],["copper","Copper","🥉"],["money","Money","💰"]];
   box.innerHTML = "";
   for (const [k, label, icon] of defs) {
     if ((inv[k] || 0) > 0) {
@@ -36,7 +36,7 @@ function updateHotbarUI() {
   const bar = $("inv-slots"); if (!bar) return;
   bar.innerHTML = "";
   bar.classList.remove("hidden");
-  const owned = [["rod","Fishing Rod"],["boards","Board"],["stairs","Stair"]].filter(([k]) => (inv[k] || 0) > 0);
+  const owned = [["rod","Fishing Rod"],["boards","Wood"],["stairs","Stair"]].filter(([k]) => (inv[k] || 0) > 0);
   for (let i = 0; i < 4; i++) {
     const b = document.createElement("button");
     const entry = owned[i];
@@ -66,7 +66,7 @@ function updateHotbarUI() {
 function renderFullInv() {
   const box = $("full-inv-grid"); if (!box) return;
   box.innerHTML = "";
-  const owned = [["rod","Fishing Rod"],["boards","Board"],["stairs","Stair"]].filter(([k]) => (inv[k] || 0) > 0);
+  const owned = [["rod","Fishing Rod"],["boards","Wood"],["stairs","Stair"]].filter(([k]) => (inv[k] || 0) > 0);
   for (let i = 0; i < 12; i++) {
     const c = document.createElement("div");
     const entry = owned[i];
@@ -193,7 +193,7 @@ function tickGameplay(dt, t) {
     phaseTimer = 0; phaseIdx = (phaseIdx + 1) % PHASES.length;
     const ph = PHASES[phaseIdx];
     state.isNight = (ph === "night");
-    if (ph === "storm") { state.waveBoost = 0.75; if (Math.random() > breakResist && placedMeshes.length) { const br = placedMeshes.pop(); fpSc.remove(br); toast("Storm broke a board!"); } }
+    if (ph === "storm") { state.waveBoost = 0.75; if (Math.random() > breakResist && placedMeshes.length) { const br = placedMeshes.pop(); fpSc.remove(br); toast("Storm broke some wood!"); } }
     if (ph === "wave") state.waveBoost = 0.55;
     if (typeof applyLook === "function" && ph !== "night") applyLook(ph === "storm" ? "storm" : (ph === "wave" ? "cinema" : "natural"));
     // silent smooth weather transition
@@ -208,7 +208,7 @@ function tickGameplay(dt, t) {
     wd.rotation.y += dt * 0.25;
     if (Math.hypot(wd.position.x - fp.x, wd.position.z - fp.z) < 2.2) {
       fpSc.remove(wd); woodDrops.splice(i, 1);
-      addInv("boards", 1); toast("+1 Board");
+      addInv("boards", 1); toast("+1 Wood");
     }
   }
 
@@ -281,13 +281,13 @@ function breakTargeted() {
   }
   if (best >= 0) {
     const m = placedMeshes.splice(best, 1)[0];
-    fpSc.remove(m); addInv("boards", 1); toast("+1 Board (broken)");
+    fpSc.remove(m); addInv("boards", 1); toast("+1 Wood (broken)");
   }
 }
 function castFishingRod() {
   if (heldItem !== "rod") return;
   const r = Math.random();
-  if (r < 0.5) { addInv("boards", 1); toast("Caught +1 Board"); }
+  if (r < 0.5) { addInv("boards", 1); toast("Caught +1 Wood"); }
   else if (r < 0.74) { addInv("money", 2); toast("Caught +2 Money"); }
   else if (r < 0.9) { addInv("metal", 1); toast("Caught +1 Metal"); }
   else { addInv("copper", 1); toast("Caught +1 Copper"); }
@@ -341,10 +341,10 @@ function triggerRodAction() {
         fpSc.remove(wd); woodDrops.splice(i, 1); addInv("boards", 1); caught++;
       }
     }
-    if (caught > 0) toast(`Reeled +${caught} Board!`);
+    if (caught > 0) toast(`Reeled +${caught} Wood!`);
     else if (rodState.inWater) {
       const r = Math.random();
-      if (r < 0.48) { addInv("boards", 1); toast("Reeled +1 Board"); }
+      if (r < 0.48) { addInv("boards", 1); toast("Reeled +1 Wood"); }
       else if (r < 0.72) { addInv("money", 2); toast("Reeled +2 Money"); }
       else if (r < 0.88) { addInv("metal", 1); toast("Reeled +1 Metal"); }
       else { addInv("copper", 1); toast("Reeled +1 Copper"); }

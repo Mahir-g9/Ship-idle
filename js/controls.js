@@ -116,15 +116,15 @@ $("btn-inv-more").onclick = () => { renderFullInv(); $("modal-inv").classList.re
 $("close-inv").onclick = () => $("modal-inv").classList.add("hidden");
 $("btn-upgrade").onclick = () => $("modal-upgrade").classList.remove("hidden");
 $("close-upgrade").onclick = () => $("modal-upgrade").classList.add("hidden");
-$("trade-stair").onclick = () => { if (spendInv("boards", 2)) { addInv("stairs", 1); toast("Crafted 1 Stair!"); } else toast("Need 2 Boards"); };
-$("trade-reinforce").onclick = () => { if (spendInv("boards", 3)) { breakResist = Math.min(0.95, breakResist + 0.25); toast("Raft reinforced!"); } else toast("Need 3 Boards"); };
-$("trade-buy-board").onclick = () => { if (spendInv("money", 2)) { addInv("boards", 1); toast("Bought 1 Board!"); } else toast("Need 2 Money"); };
+$("trade-stair").onclick = () => { if (spendInv("boards", 2)) { addInv("stairs", 1); toast("Crafted 1 Stair!"); } else toast("Need 2 Wood"); };
+$("trade-reinforce").onclick = () => { if (spendInv("boards", 3)) { breakResist = Math.min(0.95, breakResist + 0.25); toast("Raft reinforced!"); } else toast("Need 3 Wood"); };
+$("trade-buy-board").onclick = () => { if (spendInv("money", 2)) { addInv("boards", 1); toast("Bought 1 Wood!"); } else toast("Need 2 Money"); };
 addEventListener("load", () => { updateResourceUI(); updateHotbarUI(); });
 
 $("btn-fire").addEventListener("pointerdown",(e)=>{e.stopPropagation();e.preventDefault();if(typeof fireWeapon==="function")fireWeapon();});
-$("trade-lantern").onclick=()=>{if(spendInv("boards",2)){game.lanterns++;rebuildDeckProps();advanceActCheck();toast("Lantern built!");}else toast("Need 2 Boards");};
-$("trade-motor").onclick=()=>{if(spendInv("boards",3)){game.motors++;rebuildDeckProps();advanceActCheck();toast("Motor built!");}else toast("Need 3 Boards");};
-$("trade-bunk").onclick=()=>{if(game.crew>=4)return toast("Max 4 Crew!");if(spendInv("boards",4)){game.bunks++;game.crew++;rebuildDeckProps();advanceActCheck();toast("Crewmate rescued!");}else toast("Need 4 Boards");};
+$("trade-lantern").onclick=()=>{if(spendInv("boards",2)){game.lanterns++;rebuildDeckProps();advanceActCheck();toast("Lantern built!");}else toast("Need 2 Wood");};
+$("trade-motor").onclick=()=>{if(breakResist<=0)return toast("Reinforce the raft first");if(inv.copper<3||inv.metal<1)return toast("Need 3 Copper & 1 Metal");spendInv("copper",3);spendInv("metal",1);game.motors++;rebuildDeckProps();advanceActCheck();toast("Motor built!");};
+$("trade-bunk").onclick=()=>{if(game.crew>=4)return toast("Max 4 Crew!");if(spendInv("boards",4)){game.bunks++;game.crew++;rebuildDeckProps();advanceActCheck();toast("Crewmate rescued!");}else toast("Need 4 Wood");};
 $("trade-turret").onclick=()=>{if(inv.copper>=1&&spendInv("metal",2)&&spendInv("copper",1)){game.turrets++;rebuildDeckProps();advanceActCheck();toast("Turret built!");}else toast("Need 2 Metal & 1 Copper");};
 $("cheat-loot").onclick=()=>{addInv("boards",50);addInv("metal",50);addInv("copper",50);addInv("money",50);addInv("stairs",10);toast("+50 All Loot!");};
 $("cheat-pirate").onclick=()=>{spawnPirate();$("modal-cheats").classList.add("hidden");};
