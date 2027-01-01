@@ -203,8 +203,15 @@ html, body, button { font-family:'Barlow',system-ui,sans-serif; }
 .shop-buy button { border:none; border-radius:9px; padding:9px 22px; background:#fff; color:#0d1822; font-weight:700; font-size:14px; }
 .shop-buy button:active { transform:scale(.95); }
 
-/* === v1.7.0 shop costs === */
+/* === v1.7.0 shop + hud === */
 .shop-ic { width:64px; height:64px; }
 .shop-buy { max-width:140px; }
 .shop-buy span { display:flex; flex-direction:column; gap:2px; }
 .shop-buy em { font-style:normal; }
+.res-chip { padding:6px 12px 6px 8px; border-radius:12px; font-size:14px; }
+.res-chip svg { width:24px; height:24px; }
+.res-chip.tap { pointer-events:auto; cursor:pointer; }
+.res-chip.on { background:#fff; color:#0d1822; }
+.inv-slot svg { width:32px; height:32px; }
+.icon-btn { width:42px; height:42px; border-radius:12px; }
+#btn-place, .act-btn { border-radius:12px; min-width:84px; }

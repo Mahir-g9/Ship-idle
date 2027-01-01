@@ -36,7 +36,7 @@ function updateHotbarUI() {
   const bar = $("inv-slots"); if (!bar) return;
   bar.innerHTML = "";
   bar.classList.remove("hidden");
-  const owned = [["rod","Fishing Rod"],["boards","Wood"],["stairs","Stair"]].filter(([k]) => (inv[k] || 0) > 0);
+  const owned = [["rod","Fishing Rod"],["stairs","Stair"]].filter(([k]) => (inv[k] || 0) > 0);
   for (let i = 0; i < 4; i++) {
     const b = document.createElement("button");
     const entry = owned[i];
@@ -66,7 +66,7 @@ function updateHotbarUI() {
 function renderFullInv() {
   const box = $("full-inv-grid"); if (!box) return;
   box.innerHTML = "";
-  const owned = [["rod","Fishing Rod"],["boards","Wood"],["stairs","Stair"]].filter(([k]) => (inv[k] || 0) > 0);
+  const owned = [["rod","Fishing Rod"],["stairs","Stair"]].filter(([k]) => (inv[k] || 0) > 0);
   for (let i = 0; i < 12; i++) {
     const c = document.createElement("div");
     const entry = owned[i];
@@ -265,7 +265,7 @@ function tickGameplay(dt, t) {
     const fwdX = -Math.sin(fp.yaw), fwdZ = -Math.cos(fp.yaw);
     ghostMesh.position.set(fp.x + fwdX * 3.1, Math.max(WATER_Y + 0.1, fp.y - 0.4 + Math.sin(fp.pitch) * 1.8), fp.z + fwdZ * 3.1);
     lastPlacedAngle = calcPlaceAngle();
-    ghostMesh.rotation.set(lastPlacedAngle, fp.yaw, 0);
+    ghostMesh.rotation.set(lastPlacedAngle, fp.yaw, 0, "YXZ");
   }
 }
 
