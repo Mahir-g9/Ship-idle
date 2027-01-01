@@ -184,6 +184,26 @@ const LOOK_PRESETS = {
       document.querySelectorAll(".look-card").forEach(c => c.classList.toggle("active", c.dataset.look === state.look));
       if (typeof buildWaterGeo === "function") buildWaterGeo();
       if (typeof applyLook === "function" && !state.isNight) applyLook(state.look || "natural");
+      const sv = (typeof loadGameState === "function") ? loadGameState() : null;
+      if (sv && sv.fp) {
+        if (Number.isFinite(sv.fp.x)) fp.x = sv.fp.x;
+        if (Number.isFinite(sv.fp.y)) fp.y = sv.fp.y;
+        if (Number.isFinite(sv.fp.z)) fp.z = sv.fp.z;
+        if (Number.isFinite(sv.fp.yaw)) fp.yaw = sv.fp.yaw;
+        if (Number.isFinite(sv.fp.pitch)) fp.pitch = sv.fp.pitch;
+        if (Number.isFinite(sv.fp.breath)) fp.breath = Math.max(0.2, Math.min(5.0, sv.fp.breath));
+        fp.inWater = !!sv.fp.inWater;
+      }
+      if (sv && sv.inv && typeof inv !== "undefined") {
+        Object.assign(inv, sv.inv);
+        if (typeof updateResourceUI === "function") updateResourceUI();
+        if (typeof updateHotbarUI === "function") updateHotbarUI();
+      }
+      if (sv && sv.game && typeof game !== "undefined") {
+        Object.assign(game, sv.game);
+        if (typeof rebuildDeckProps === "function") rebuildDeckProps();
+        if (typeof updateStoryHUD === "function") updateStoryHUD();
+      }
       resizeFP(); fp.lastT = performance.now(); requestAnimationFrame(tickFP);
     }
 

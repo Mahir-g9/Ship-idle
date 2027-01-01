@@ -1,4 +1,4 @@
-const APP_VERSION = "v1.1.5";
+const APP_VERSION = "v1.1.6";
     const IS_DEV_BUILD = true;
     const state = { screen:"launch", soundOn:true, isNight:false, godMode:false, freeBuild:false, waveBoost:0, look:"natural" };
     const $ = (id) => document.getElementById(id);
@@ -57,4 +57,23 @@ function savePrefs(extra = {}) {
 }
 function loadPrefs() {
   try { return JSON.parse(localStorage.getItem(PREFS_KEY) || "{}"); } catch (e) { return {}; }
+}
+
+const SAVE_STATE_KEY = "ship_idle_state_v1";
+function saveGameState() {
+  if (typeof fp === "undefined") return;
+  try {
+    const data = {
+      fp: { x: fp.x, y: fp.y, z: fp.z, yaw: fp.yaw, pitch: fp.pitch, breath: fp.breath, inWater: fp.inWater },
+      inv: (typeof inv !== "undefined") ? inv : null,
+      game: (typeof game !== "undefined") ? {
+        act: game.act, hull: game.hull, lanterns: game.lanterns, motors: game.motors,
+        bunks: game.bunks, turrets: game.turrets, crew: game.crew, piratesSunk: game.piratesSunk
+      } : null
+    };
+    localStorage.setItem(SAVE_STATE_KEY, JSON.stringify(data));
+  } catch (e) {}
+}
+function loadGameState() {
+  try { return JSON.parse(localStorage.getItem(SAVE_STATE_KEY) || "null"); } catch (e) { return null; }
 }

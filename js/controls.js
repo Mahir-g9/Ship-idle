@@ -132,3 +132,7 @@ $("cheat-boss").onclick=()=>{game.act=4;spawnBoss();$("modal-cheats").classList.
 $("cheat-crew").onclick=()=>{if(game.crew<4){game.bunks++;game.crew++;rebuildDeckProps();updateStoryHUD();toast("+1 Crewmate!");}};
 $("win-replay").onclick=()=>location.reload();
 addEventListener("load",()=>{if(typeof updateStoryHUD==="function")updateStoryHUD();});
+
+setInterval(() => { if (typeof state !== "undefined" && state.screen === "game") saveGameState(); }, 1500);
+document.addEventListener("visibilitychange", () => { if (document.hidden) saveGameState(); });
+addEventListener("pagehide", () => saveGameState());
