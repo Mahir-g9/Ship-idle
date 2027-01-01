@@ -66,26 +66,19 @@
     slow += dt;
     if (slow > 0.5) { slow = 0; quality(); }
     const t = fp.lastT / 1000;
-    const set = new Set(), h = m => m.isGroup ? 0.14 : 0.08;
+    const set = new Set(), boxes = new Map(placedMeshes.map(m => [m, new THREE.Box3().setFromObject(m)]));
     placedMeshes.forEach(m => {
-      const p = m.position;
-      if (Math.abs(p.x) <= SHEET + 1.4 && Math.abs(p.z) <= SHEET + 1.4 && Math.abs(p.y - deckTop(p.x, p.z) - h(m)) < 0.25) set.add(m);
+      const b = boxes.get(m), p = m.position;
+      if (Math.abs(p.x) <= SHEET + 0.9 && Math.abs(p.z) <= SHEET + 0.9 && Math.abs(b.min.y - deckTop(p.x, p.z)) < 0.3) set.add(m);
     });
     for (let more = true; more;) {
       more = false;
       placedMeshes.forEach(m => {
         if (set.has(m)) return;
-        for (const o of set) {
-          if (Math.hypot(o.position.x - m.position.x, o.position.z - m.position.z) < 1.9 && Math.abs(o.position.y - m.position.y) < 0.6) { set.add(m); more = true; break; }
-        }
+        const b = boxes.get(m).clone().expandByScalar(0.12);
+        for (const o of set) if (b.intersectsBox(boxes.get(o))) { set.add(m); more = true; break; }
       });
     }
-    placedMeshes.forEach(m => {
-      if (!set.has(m)) return move(m, dt, t);
-      const p = m.position, top = deckTop(p.x, p.z);
-      p.y = top + h(m) + Math.max(0, Math.round((p.y - top - h(m)) / 0.32)) * 0.32;
-      m.userData.loose = false;
-      if (Math.abs(m.rotation.x) < 0.3) { m.rotation.x = fpSheet.rotation.x; m.rotation.z = fpSheet.rotation.z; }
-    });
+    placedMeshes.forEach(m => { if (set.has(m)) m.userData.loose = false; else move(m, dt, t); });
   })(last);
 })();
