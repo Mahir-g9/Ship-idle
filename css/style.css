@@ -221,3 +221,19 @@ html, body, button { font-family:'Barlow',system-ui,sans-serif; }
 
 /* === v2.5.0 swim buttons === */
 body.swimming #br-actions { bottom:calc(env(safe-area-inset-bottom) + 170px); }
+
+/* === v3.0.0 quests === */
+#q-track { position:fixed; right:14px; top:calc(env(safe-area-inset-top) + 66px); max-width:180px; z-index:10; pointer-events:auto; text-align:left; background:rgba(13,24,34,.9); color:#fff; border:1px solid #ffd45e; border-radius:12px; padding:8px 10px; font-size:12px; font-weight:700; }
+#q-banner { position:fixed; left:0; right:0; top:32%; z-index:9; text-align:center; font:700 28px 'Barlow Condensed',sans-serif; color:#ffd45e; text-shadow:0 2px 8px #000; pointer-events:none; }
+.q-card { max-height:80vh; display:flex; flex-direction:column; gap:10px; }
+.q-list { overflow-y:auto; min-height:0; display:flex; flex-direction:column; gap:6px; }
+.q-row { display:flex; flex-direction:column; gap:2px; padding:9px 11px; border-radius:10px; background:rgba(255,255,255,.06); font-size:13px; flex-shrink:0; }
+.q-row span { font-size:11px; color:#9fb0bd; }
+.q-row.now { border:1px solid #ffd45e; }
+.q-row.done { opacity:.45; }
+#q-pop { position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+.q-box { text-align:center; padding:18px 30px; border-radius:18px; background:#101d29; border:2px solid rgba(255,255,255,.3); animation:qpop .45s cubic-bezier(.2,1.8,.4,1); }
+.q-box.gold { border-color:#ffd45e; box-shadow:0 0 40px rgba(255,212,94,.7); }
+.q-box h3 { margin:0 0 6px; font:700 30px 'Barlow Condensed',sans-serif; color:#ffd45e; }
+.q-box p { margin:0; font-weight:700; line-height:1.6; }
+@keyframes qpop { from { transform:scale(.3); opacity:0; } }
