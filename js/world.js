@@ -189,8 +189,7 @@ const LOOK_PRESETS = {
       requestAnimationFrame(tickFP);
       if (state.screen !== "game" || !fpR) return;
       const dt = Math.min((now - fp.lastT) / 1000, 0.05); fp.lastT = now;
-      if (fp.paused) { if (typeof tickGameplay === "function") tickGameplay(dt, t); if (typeof tickStoryCombat === "function") tickStoryCombat(dt, t);
-      fpR.render(fpSc, fpCam); return; }
+      if (fp.paused) { fpR.render(fpSc, fpCam); return; }
       const t = now * 0.001;
 
       // Floating raft physics (sample wave heights at edges for real tilt/rotation)
@@ -299,5 +298,7 @@ const LOOK_PRESETS = {
         u.uSunCol.value.set(state.isNight ? "#cbd5e1" : "#fff3c4");
       }
       fpHemi.intensity = state.isNight ? 0.28 : 0.42; fpDir.intensity = state.isNight ? 0.45 : 1.05;
+      if (typeof tickGameplay === "function") tickGameplay(dt, t);
+      if (typeof tickStoryCombat === "function") tickStoryCombat(dt, t);
       fpR.render(fpSc, fpCam);
     }

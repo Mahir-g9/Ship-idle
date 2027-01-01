@@ -105,3 +105,5 @@
 #btn-fire{width:46px;height:46px;border-radius:14px;border:2px solid rgba(254,202,202,.6);background:rgba(153,27,27,.86);color:#fff;font-size:19px;cursor:pointer}
 
 .res-chip{display:inline-flex;align-items:center;gap:5px}.res-chip svg{width:16px;height:16px}.full-inv-top{display:flex;align-items:center;gap:6px}#btn-fire,#btn-inv-more,#btn-upgrade,.swim-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+
+#toast.err{pointer-events:auto;user-select:text;cursor:pointer;border-color:#fca5a5;color:#fecaca}

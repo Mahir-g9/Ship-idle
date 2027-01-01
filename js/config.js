@@ -1,4 +1,4 @@
-const APP_VERSION = "v1.1.2";
+const APP_VERSION = "v1.1.3";
     const IS_DEV_BUILD = true;
     const state = { screen:"launch", soundOn:true, isNight:false, godMode:false, freeBuild:false, waveBoost:0, look:"natural" };
     const $ = (id) => document.getElementById(id);
@@ -34,4 +34,14 @@ const APP_VERSION = "v1.1.2";
     $("cheat-god").onclick = () => { state.godMode = !state.godMode; sync(); };
     $("cheat-free").onclick = () => { state.freeBuild = !state.freeBuild; sync(); };
 
-window.onerror = (msg, src, ln) => { const t = document.getElementById("toast"); if (t) { t.textContent = "ERR L" + ln + ": " + msg; t.classList.add("show"); } };
+window.onerror = (msg, src, ln) => {
+  const el = document.getElementById("toast"); if (!el) return;
+  const txt = `${(src || "").split("/").pop() || "app"} L${ln}: ${msg}`;
+  el.textContent = txt + " (tap to copy)";
+  el.classList.add("show", "err");
+  el.onclick = () => {
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).catch(() => {
+      const a = document.createElement("textarea"); a.value = txt; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove();
+    }).finally(() => { el.textContent = "Copied error!"; setTimeout(() => el.classList.remove("show", "err"), 1100); });
+  };
+};
