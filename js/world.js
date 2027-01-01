@@ -189,7 +189,7 @@ const LOOK_PRESETS = {
       requestAnimationFrame(tickFP);
       if (state.screen !== "game" || !fpR) return;
       const dt = Math.min((now - fp.lastT) / 1000, 0.05); fp.lastT = now;
-      if (fp.paused) { if (typeof tickGameplay === "function") tickGameplay(dt, t);
+      if (fp.paused) { if (typeof tickGameplay === "function") tickGameplay(dt, t); if (typeof tickStoryCombat === "function") tickStoryCombat(dt, t);
       fpR.render(fpSc, fpCam); return; }
       const t = now * 0.001;
 

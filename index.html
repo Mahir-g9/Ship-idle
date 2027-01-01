@@ -69,6 +69,8 @@
       <div id="breath-bar"><div id="breath-fill"></div></div>
     </div>
     <div id="res-hud"></div>
+    <div id="story-hud"><div id="story-chip">Act 1: Floating Square | Crew 0/4</div><div id="hull-bar"><div id="hull-fill"></div></div><div id="hull-txt">Hull 100%</div></div>
+    <div id="boss-wrap" class="hidden"><div id="boss-txt">LEVIATHAN</div><div id="boss-bar"><div id="boss-fill"></div></div></div>
     <div class="game-top">
       <div></div>
       <div class="game-top-right">
@@ -87,6 +89,7 @@
     <button id="btn-place" class="hidden">PLACE</button>
     <div id="inv-wrap">
       <div id="inv-slots"></div>
+      <button id="btn-fire" aria-label="Fire">FIRE</button>
       <button id="btn-inv-more" aria-label="Full inventory">⋯</button>
     </div>
   </section>
@@ -132,6 +135,10 @@
         <button class="cheat-btn" id="cheat-sky">Toggle Day / Night</button>
         <button class="cheat-btn" id="cheat-wave">Big Wave Pulse</button>
         <button class="cheat-btn" id="cheat-god">God Mode: OFF</button>
+        <button class="cheat-btn" id="cheat-loot">+50 All Loot</button>
+        <button class="cheat-btn" id="cheat-pirate">Spawn Pirate</button>
+        <button class="cheat-btn" id="cheat-boss">Spawn Leviathan</button>
+        <button class="cheat-btn" id="cheat-crew">+1 Crew</button>
         <button class="cheat-btn" id="cheat-free">Free Build: OFF</button>
       </div>
     </div>
@@ -150,10 +157,15 @@
       <div class="pause-stack">
         <button class="menu-row-btn primary" id="trade-stair">Trade 2 Boards → 1 Stair</button>
         <button class="menu-row-btn" id="trade-reinforce">Reinforce Raft (3 Boards)</button>
+        <button class="menu-row-btn" id="trade-lantern">Build Lantern (2 Boards)</button>
+        <button class="menu-row-btn" id="trade-motor">Build Motor (3 Boards)</button>
+        <button class="menu-row-btn" id="trade-bunk">Build Bunk +Crew (4 Boards)</button>
+        <button class="menu-row-btn" id="trade-turret">Build Turret (2 Metal + 1 Copper)</button>
         <button class="menu-row-btn" id="trade-buy-board">Buy 1 Board (2 Money)</button>
       </div>
     </div>
   </div>
+  <div class="modal-backdrop hidden" id="modal-win"><div class="modal-card" style="text-align:center"><h2 class="modal-title">You Escaped!</h2><p style="font-size:13px;color:#bae6fd">The Leviathan is defeated and the harbor beacon is yours.</p><button class="menu-row-btn primary" id="win-replay">Play Again</button></div></div>
   <div id="toast"></div>
 
   
@@ -161,6 +173,7 @@
   <script src="js/bg-ocean.js"></script>
   <script src="js/world.js"></script>
   <script src="js/gameplay.js"></script>
+  <script src="js/story-combat.js"></script>
   <script src="js/controls.js"></script>
 
 </body>

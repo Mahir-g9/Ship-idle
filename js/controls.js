@@ -126,3 +126,15 @@ $("trade-stair").onclick = () => { if (spendInv("boards", 2)) { addInv("stairs",
 $("trade-reinforce").onclick = () => { if (spendInv("boards", 3)) { breakResist = Math.min(0.95, breakResist + 0.25); toast("Raft reinforced!"); } else toast("Need 3 Boards"); };
 $("trade-buy-board").onclick = () => { if (spendInv("money", 2)) { addInv("boards", 1); toast("Bought 1 Board!"); } else toast("Need 2 Money"); };
 addEventListener("load", () => { updateResourceUI(); updateHotbarUI(); });
+
+$("btn-fire").onclick=(e)=>{e.stopPropagation();if(typeof fireWeapon==="function")fireWeapon();};
+$("trade-lantern").onclick=()=>{if(spendInv("boards",2)){game.lanterns++;rebuildDeckProps();advanceActCheck();toast("Lantern built!");}else toast("Need 2 Boards");};
+$("trade-motor").onclick=()=>{if(spendInv("boards",3)){game.motors++;rebuildDeckProps();advanceActCheck();toast("Motor built!");}else toast("Need 3 Boards");};
+$("trade-bunk").onclick=()=>{if(game.crew>=4)return toast("Max 4 Crew!");if(spendInv("boards",4)){game.bunks++;game.crew++;rebuildDeckProps();advanceActCheck();toast("Crewmate rescued!");}else toast("Need 4 Boards");};
+$("trade-turret").onclick=()=>{if(spendInv("metal",2)&&spendInv("copper",1)){game.turrets++;rebuildDeckProps();advanceActCheck();toast("Turret built!");}else toast("Need 2 Metal & 1 Copper");};
+$("cheat-loot").onclick=()=>{addInv("boards",50);addInv("metal",50);addInv("copper",50);addInv("money",50);addInv("stairs",10);toast("+50 All Loot!");};
+$("cheat-pirate").onclick=()=>{spawnPirate();$("modal-cheats").classList.add("hidden");};
+$("cheat-boss").onclick=()=>{game.act=4;spawnBoss();$("modal-cheats").classList.add("hidden");};
+$("cheat-crew").onclick=()=>{if(game.crew<4){game.bunks++;game.crew++;rebuildDeckProps();updateStoryHUD();toast("+1 Crewmate!");}};
+$("win-replay").onclick=()=>location.reload();
+addEventListener("load",()=>{if(typeof updateStoryHUD==="function")updateStoryHUD();});
