@@ -188,3 +188,17 @@ html, body, button { font-family:'Barlow',system-ui,sans-serif; }
 .act-btn, #action-row button { border-radius:10px; font-weight:700; }
 .swim-btn { border:1px solid var(--ui-bdr); border-radius:12px; background:var(--ui-bg); box-shadow:none; }
 #toast { background:#fff; color:#0d1822; border:none; border-radius:8px; font-weight:600; }
+
+/* === v1.6.0 shop === */
+#modal-upgrade { padding:0; background:#0d1822; backdrop-filter:none; align-items:stretch; }
+.shop-page { width:100%; max-width:640px; display:flex; flex-direction:column; pointer-events:auto; padding:max(16px,env(safe-area-inset-top)) 16px env(safe-area-inset-bottom); }
+#shop-bag { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+.shop-list { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding-bottom:20px; touch-action:pan-y; }
+.shop-card { flex-shrink:0; display:flex; align-items:center; gap:12px; padding:12px; background:#162633; border:1px solid rgba(255,255,255,.1); border-radius:14px; }
+.shop-ic { flex-shrink:0; width:54px; height:54px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.06); border-radius:12px; }
+.shop-info { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.shop-info b { font-size:16px; }
+.shop-info span { font-size:12px; color:#9fb0bd; }
+.shop-buy { flex-shrink:0; display:flex; flex-direction:column; align-items:flex-end; gap:6px; max-width:110px; text-align:right; font-size:12px; font-weight:700; }
+.shop-buy button { border:none; border-radius:9px; padding:9px 22px; background:#fff; color:#0d1822; font-weight:700; font-size:14px; }
+.shop-buy button:active { transform:scale(.95); }

@@ -125,7 +125,7 @@ $("btn-fire").addEventListener("pointerdown",(e)=>{e.stopPropagation();e.prevent
 $("trade-lantern").onclick=()=>{if(spendInv("boards",2)){game.lanterns++;rebuildDeckProps();advanceActCheck();toast("Lantern built!");}else toast("Need 2 Boards");};
 $("trade-motor").onclick=()=>{if(spendInv("boards",3)){game.motors++;rebuildDeckProps();advanceActCheck();toast("Motor built!");}else toast("Need 3 Boards");};
 $("trade-bunk").onclick=()=>{if(game.crew>=4)return toast("Max 4 Crew!");if(spendInv("boards",4)){game.bunks++;game.crew++;rebuildDeckProps();advanceActCheck();toast("Crewmate rescued!");}else toast("Need 4 Boards");};
-$("trade-turret").onclick=()=>{if(spendInv("metal",2)&&spendInv("copper",1)){game.turrets++;rebuildDeckProps();advanceActCheck();toast("Turret built!");}else toast("Need 2 Metal & 1 Copper");};
+$("trade-turret").onclick=()=>{if(inv.copper>=1&&spendInv("metal",2)&&spendInv("copper",1)){game.turrets++;rebuildDeckProps();advanceActCheck();toast("Turret built!");}else toast("Need 2 Metal & 1 Copper");};
 $("cheat-loot").onclick=()=>{addInv("boards",50);addInv("metal",50);addInv("copper",50);addInv("money",50);addInv("stairs",10);toast("+50 All Loot!");};
 $("cheat-pirate").onclick=()=>{spawnPirate();$("modal-cheats").classList.add("hidden");};
 $("cheat-boss").onclick=()=>{game.act=4;spawnBoss();$("modal-cheats").classList.add("hidden");};
