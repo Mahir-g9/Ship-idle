@@ -74,7 +74,7 @@
 <body>
   <canvas id="world-canvas"></canvas>
   <main id="launch-screen">
-    <div class="launch-top"><span class="version-badge" id="launch-version">v0.0.7</span></div>
+    <div class="launch-top"><span class="version-badge" id="launch-version">v0.0.8</span></div>
     <div class="launch-center">
       <svg class="svg-logo" viewBox="0 0 380 185" xmlns="http://www.w3.org/2000/svg" aria-label="Ship Idle">
         <defs>
@@ -184,7 +184,7 @@
   <div id="toast"></div>
 
   <script>
-    const APP_VERSION = "v0.0.7";
+    const APP_VERSION = "v0.0.8";
     const IS_DEV_BUILD = true;
     const state = { screen:"launch", soundOn:true, isNight:false, godMode:false, freeBuild:false, waveBoost:0 };
     const $ = (id) => document.getElementById(id);
@@ -260,7 +260,7 @@
     }
     addEventListener("resize", resize);
     
-    // === 1st-Person Engine v0.0.7 (water reflections, raft physics, splash gravity, breath, pause) ===
+    // === 1st-Person Engine v0.0.8 (water reflections, raft physics, splash gravity, breath, pause) ===
     const FACE_STEPS = [2, 4, 8, 16]; // 2x2=4 (min), 4x4=16, 8x8=64, 16x16=256 faces per square unit
     let fpInit = false, fpR, fpSc, fpCam, fpSea, fpSheet, fpRim, fpClouds = [], fpHemi, fpDir, fpEnv;
     const splashes = [], splashGeo = new THREE.SphereGeometry(0.08, 6, 6), splashMat = new THREE.MeshBasicMaterial({ color:"#e0f2fe", transparent:true, opacity:0.85 });
@@ -313,19 +313,55 @@
       fpCam = new THREE.PerspectiveCamera(68, 1, 0.1, 220);
       fpHemi = new THREE.HemisphereLight("#ffffff", "#5da9d6", 1.15); fpSc.add(fpHemi);
       fpDir = new THREE.DirectionalLight("#fff6d6", 1.85); fpDir.position.set(14, 24, 12); fpDir.castShadow = true; fpSc.add(fpDir);
-      const sun = new THREE.Mesh(new THREE.SphereGeometry(4.2, 24, 24), new THREE.MeshBasicMaterial({ color:"#fff5bf" }));
-      sun.position.set(22, 42, -70); fpSc.add(sun);
+      // Atmospheric Sky Dome (Rayleigh + Mie horizon gradient)
+      const skyGeo = new THREE.SphereGeometry(185, 32, 20);
+      const skyMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide, depthWrite: false,
+        uniforms: {
+          uTop: { value: new THREE.Color("#1f5fa8") },
+          uMid: { value: new THREE.Color("#69b4e3") },
+          uHor: { value: new THREE.Color("#fde4c4") },
+          uSunDir: { value: new THREE.Vector3(0.28, 0.46, -0.84).normalize() },
+          uSunCol: { value: new THREE.Color("#fff3c4") }
+        },
+        vertexShader: "varying vec3 vP; void main(){ vP=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+        fragmentShader: "uniform vec3 uTop,uMid,uHor,uSunDir,uSunCol; varying vec3 vP; void main(){ float h=clamp(vP.y,0.0,1.0); vec3 c=mix(uHor,uMid,smoothstep(0.0,0.32,h)); c=mix(c,uTop,smoothstep(0.28,0.92,h)); float sd=max(dot(vP,uSunDir),0.0); c+=uSunCol*pow(sd,22.0)*0.42 + vec3(1.0,0.98,0.9)*pow(sd,420.0)*1.3; gl_FragColor=vec4(c,1.0); }"
+      });
+      fpSc.add(new THREE.Mesh(skyGeo, skyMat));
 
-      const cMat = new THREE.MeshStandardMaterial({ color:"#ffffff", roughness:0.95, metalness:0 });
-      for (let i = 0; i < 12; i++) {
-        const g = new THREE.Group();
-        for (let b = 0; b < 4; b++) {
-          const m = new THREE.Mesh(new THREE.SphereGeometry(2.2 + (b % 2) * 1.1, 10, 10), cMat);
-          m.position.set((b - 1.5) * 2.1, (b % 2) * 0.7, (b % 3 - 1) * 0.8); m.scale.y = 0.55; g.add(m);
+      // Ultra-realistic layered Sun glow & corona sprite
+      const sc2 = document.createElement("canvas"); sc2.width = sc2.height = 256;
+      const sg2 = sc2.getContext("2d"), sgr = sg2.createRadialGradient(128,128,6,128,128,128);
+      sgr.addColorStop(0,"rgba(255,253,240,1)"); sgr.addColorStop(0.14,"rgba(255,244,196,0.95)");
+      sgr.addColorStop(0.32,"rgba(255,214,130,0.45)"); sgr.addColorStop(0.62,"rgba(255,190,110,0.12)");
+      sgr.addColorStop(1,"rgba(255,190,110,0)"); sg2.fillStyle=sgr; sg2.fillRect(0,0,256,256);
+      const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map:new THREE.CanvasTexture(sc2), blending:THREE.AdditiveBlending, depthWrite:false, transparent:true }));
+      sunSprite.position.set(34, 56, -102); sunSprite.scale.set(44, 44, 1); fpSc.add(sunSprite);
+
+      // Procedural volumetric-style clouds (sunlit cream top, cool slate underside)
+      const makeCloudTex = (seed) => {
+        const cc = document.createElement("canvas"); cc.width = 512; cc.height = 256;
+        const g = cc.getContext("2d"); let rnd = seed * 9301 + 49297;
+        const r = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
+        for (let i = 0; i < 42; i++) {
+          const px = 110 + r() * 292, py = 95 + r() * 92 + (1 - Math.abs((px - 256) / 200)) * -32;
+          const rad = 28 + r() * 54, isLow = py > 142;
+          const cg = g.createRadialGradient(px, py - rad * 0.22, rad * 0.1, px, py, rad);
+          if (isLow) { cg.addColorStop(0,"rgba(205,220,238,0.42)"); cg.addColorStop(1,"rgba(175,198,224,0)"); }
+          else { cg.addColorStop(0,"rgba(255,252,244,0.68)"); cg.addColorStop(0.55,"rgba(246,248,252,0.34)"); cg.addColorStop(1,"rgba(235,244,252,0)"); }
+          g.fillStyle = cg; g.beginPath(); g.arc(px, py, rad, 0, Math.PI * 2); g.fill();
         }
-        g.position.set((i % 4 - 1.5) * 28, 22 + (i % 3) * 4.5, -20 - Math.floor(i / 4) * 32);
-        g.userData.spd = 0.8 + (i % 3) * 0.45; fpSc.add(g); fpClouds.push(g);
+        return new THREE.CanvasTexture(cc);
+      };
+      const cloudTexes = [makeCloudTex(3), makeCloudTex(11), makeCloudTex(29)];
+      for (let i = 0; i < 16; i++) {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTexes[i % 3], transparent:true, depthWrite:false, opacity:0.88 }));
+        const ang = (i / 16) * Math.PI * 2 + (i % 2) * 0.25, dist = 58 + (i % 4) * 24;
+        sp.position.set(Math.cos(ang) * dist, 24 + (i % 4) * 5.5, Math.sin(ang) * dist);
+        const w = 38 + (i % 3) * 16; sp.scale.set(w, w * 0.48, 1);
+        sp.userData.spd = 0.7 + (i % 4) * 0.35; fpSc.add(sp); fpClouds.push(sp);
       }
+      fpSc.userData.skyMat = skyMat;
 
       // Semi-transparent reflective ocean (user's story-engine.js wave equation + envMap reflections)
       const seaMat = new THREE.MeshStandardMaterial({ color:"#167aa8", roughness:0.08, metalness:0.78, transparent:true, opacity:0.72, side:THREE.DoubleSide, envMapIntensity:1.5 });
@@ -430,9 +466,16 @@
         if (u.life <= 0 || sp.position.y < WATER_Y - 1.5) { fpSc.remove(sp); splashes.splice(i, 1); }
       }
 
-      for (const cl of fpClouds) { cl.position.x += cl.userData.spd * dt; if (cl.position.x > 65) cl.position.x = -65; }
-      const skyHex = state.isNight ? "#0d2542" : "#87ceeb";
+      for (const cl of fpClouds) { cl.position.x += cl.userData.spd * dt; if (cl.position.x > 135) cl.position.x = -135; }
+      const skyHex = state.isNight ? "#0d2542" : "#b8dff5";
       fpSc.background.set(skyHex); fpSc.fog.color.set(skyHex);
+      if (fpSc.userData.skyMat) {
+        const u = fpSc.userData.skyMat.uniforms;
+        u.uTop.value.set(state.isNight ? "#040d1d" : "#1f5fa8");
+        u.uMid.value.set(state.isNight ? "#0f2e52" : "#69b4e3");
+        u.uHor.value.set(state.isNight ? "#22466a" : "#fde4c4");
+        u.uSunCol.value.set(state.isNight ? "#cbd5e1" : "#fff3c4");
+      }
       fpHemi.intensity = state.isNight ? 0.55 : 1.15; fpDir.intensity = state.isNight ? 0.6 : 1.85;
       fpR.render(fpSc, fpCam);
     }
