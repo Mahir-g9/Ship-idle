@@ -4,20 +4,36 @@ const LOOK_PRESETS = {
       golden:  { exp:0.80, bri:1.02, con:1.12, sat:1.24, top:"#3b4c80", mid:"#c47d64", hor:"#f7b267", sun:"#ffd166", sea:"#1a4966", hi:0.42, di:1.28 },
       storm:   { exp:0.62, bri:0.90, con:1.22, sat:0.82, top:"#1a2433", mid:"#3b4e63", hor:"#6e8296", sun:"#cbd5e1", sea:"#0b2436", hi:0.34, di:0.72 }
     };
+    let targetLook = LOOK_PRESETS.natural;
+    const _cTmp = new THREE.Color();
     function applyLook(name) {
       state.look = name;
-      const p = LOOK_PRESETS[name] || LOOK_PRESETS.natural;
+      targetLook = LOOK_PRESETS[name] || LOOK_PRESETS.natural;
       const cv = $("fp-canvas");
-      if (cv) cv.style.filter = `brightness(${p.bri}) contrast(${p.con}) saturate(${p.sat})`;
-      if (!fpR) return;
-      fpR.toneMappingExposure = p.exp;
-      if (fpHemi && fpDir) { fpHemi.intensity = p.hi; fpDir.intensity = p.di; fpDir.color.set(p.sun); }
-      if (fpSea) fpSea.material.color.set(p.sea);
-      if (fpSc && fpSc.userData.skyMat) {
-        const u = fpSc.userData.skyMat.uniforms;
-        u.uTop.value.set(p.top); u.uMid.value.set(p.mid); u.uHor.value.set(p.hor); u.uSunCol.value.set(p.sun);
+      if (cv) {
+        cv.style.transition = "filter 4s ease";
+        cv.style.filter = `brightness(${targetLook.bri}) contrast(${targetLook.con}) saturate(${targetLook.sat})`;
       }
-      fpSc.fog.color.set(p.hor);
+    }
+    function lerpLook(dt) {
+      if (!fpR || !fpSc) return;
+      const p = state.isNight
+        ? { exp:0.55, top:"#040d1d", mid:"#0f2e52", hor:"#22466a", sun:"#cbd5e1", sea:"#08263d", hi:0.28, di:0.45 }
+        : (targetLook || LOOK_PRESETS.natural);
+      const k = Math.min(1, dt * 0.65);
+      fpR.toneMappingExposure += (p.exp - fpR.toneMappingExposure) * k;
+      if (fpHemi) fpHemi.intensity += (p.hi - fpHemi.intensity) * k;
+      if (fpDir) { fpDir.intensity += (p.di - fpDir.intensity) * k; fpDir.color.lerp(_cTmp.set(p.sun), k); }
+      if (fpSea) fpSea.material.color.lerp(_cTmp.set(p.sea), k);
+      if (fpSc.userData.skyMat) {
+        const u = fpSc.userData.skyMat.uniforms;
+        u.uTop.value.lerp(_cTmp.set(p.top), k);
+        u.uMid.value.lerp(_cTmp.set(p.mid), k);
+        u.uHor.value.lerp(_cTmp.set(p.hor), k);
+        u.uSunCol.value.lerp(_cTmp.set(p.sun), k);
+        fpSc.fog.color.lerp(_cTmp.set(p.hor), k);
+        fpSc.background.copy(fpSc.fog.color);
+      }
     }
 // === 1st-Person Engine v0.1.0 (water reflections, raft physics, splash gravity, breath, pause) ===
     const FACE_STEPS = [2, 4, 8, 16]; // 2x2=4 (min), 4x4=16, 8x8=64, 16x16=256 faces per square unit
@@ -195,7 +211,7 @@ const LOOK_PRESETS = {
         fp.inWater = !!sv.fp.inWater;
       }
       if (sv && sv.inv && typeof inv !== "undefined") {
-        Object.assign(inv, sv.inv);
+        Object.assign(inv, sv.inv); if (!inv.rod || inv.rod < 1) inv.rod = 1;
         if (typeof updateResourceUI === "function") updateResourceUI();
         if (typeof updateHotbarUI === "function") updateHotbarUI();
       }
@@ -323,7 +339,7 @@ const LOOK_PRESETS = {
       for (const cl of fpClouds) { cl.position.x += cl.userData.spd * dt; if (cl.position.x > 135) cl.position.x = -135; }
       const skyHex = state.isNight ? "#0d2542" : "#b8dff5";
       fpSc.background.set(skyHex); fpSc.fog.color.set(skyHex);
-      if (!state.isNight && fpSc.userData.skyMat && state.look) { const lp = LOOK_PRESETS[state.look] || LOOK_PRESETS.natural; fpR.toneMappingExposure = lp.exp; fpHemi.intensity = lp.hi; fpDir.intensity = lp.di; } else if (fpSc.userData.skyMat) {
+      if (false) {
         const u = fpSc.userData.skyMat.uniforms;
         u.uTop.value.set(state.isNight ? "#040d1d" : "#1f5fa8");
         u.uMid.value.set(state.isNight ? "#0f2e52" : "#69b4e3");

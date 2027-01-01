@@ -36,7 +36,7 @@ function updateHotbarUI() {
   const bar = $("inv-slots"); if (!bar) return;
   bar.innerHTML = "";
   bar.classList.remove("hidden");
-  const owned = [["rod","Fishing Rod"],["boards","Board"],["stairs","Stair"],["metal","Metal"],["copper","Copper"],["money","Money"]].filter(([k]) => (inv[k] || 0) > 0);
+  const owned = [["rod","Fishing Rod"],["boards","Board"],["stairs","Stair"]].filter(([k]) => (inv[k] || 0) > 0);
   for (let i = 0; i < 4; i++) {
     const b = document.createElement("button");
     const entry = owned[i];
@@ -65,7 +65,7 @@ function updateHotbarUI() {
 function renderFullInv() {
   const box = $("full-inv-grid"); if (!box) return;
   box.innerHTML = "";
-  const owned = [["rod","Fishing Rod"],["boards","Board"],["stairs","Stair"],["metal","Metal"],["copper","Copper"],["money","Money"]].filter(([k]) => (inv[k] || 0) > 0);
+  const owned = [["rod","Fishing Rod"],["boards","Board"],["stairs","Stair"]].filter(([k]) => (inv[k] || 0) > 0);
   for (let i = 0; i < 12; i++) {
     const c = document.createElement("div");
     const entry = owned[i];
