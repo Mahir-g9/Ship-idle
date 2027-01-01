@@ -218,3 +218,6 @@ html, body, button { font-family:'Barlow',system-ui,sans-serif; }
 
 /* === v2.1.0 quality === */
 #gfx-row { display:flex; gap:6px; }
+
+/* === v2.5.0 swim buttons === */
+body.swimming #br-actions { bottom:calc(env(safe-area-inset-bottom) + 170px); }
