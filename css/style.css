@@ -162,3 +162,29 @@
 .act-btn.danger { background:#b84a4a; color:#fff; border-color:#8f3737; }
 .act-btn.cast { background:#2a5d7c; color:#eef2f5; border-color:#3b7ea6; }
 #btn-fire { display:none !important; }
+
+/* === v1.5.0 clean UI === */
+:root { --ui-bg:rgba(13,24,34,.9); --ui-slot:rgba(255,255,255,.06); --ui-bdr:rgba(255,255,255,.12); --ui-accent:#f2f4f5; --ui-txt:#f2f4f5; --ui-muted:#9fb0bd; }
+html, body, button { font-family:'Barlow',system-ui,sans-serif; }
+#launch-screen { align-items:flex-start; padding-left:28px; padding-right:28px; background:linear-gradient(180deg,rgba(6,18,30,.6),rgba(6,18,30,0) 45%,rgba(6,18,30,.75)); }
+.launch-top { max-width:none; }
+.version-badge { background:none; border:none; backdrop-filter:none; padding:0; color:rgba(255,255,255,.65); font-weight:600; }
+.launch-center { align-items:flex-start; justify-content:flex-start; gap:6px; padding-top:7vh; }
+.title { margin:0; font:700 clamp(56px,17vw,92px)/.95 'Barlow Condensed',sans-serif; text-transform:uppercase; color:#fff; }
+.tag { margin:0; font-size:16px; font-weight:500; color:rgba(255,255,255,.8); }
+.launch-bottom { max-width:420px; align-self:center; }
+.btn-play { border-radius:12px; padding:16px; background:#fff; color:#0d1822; font-size:18px; font-weight:700; letter-spacing:0; box-shadow:none; }
+.btn-play:active { transform:scale(.98); box-shadow:none; }
+.modal-backdrop { background:rgba(4,12,20,.6); }
+.modal-card { background:#101d29; border-radius:16px; max-height:88vh; overflow-y:auto; }
+.modal-title { font:700 24px 'Barlow Condensed',sans-serif; }
+.close-btn, .icon-btn { border-radius:10px; }
+.menu-row-btn { border-radius:10px; font-weight:600; padding:13px; }
+.menu-row-btn.primary, .act-btn.primary, #btn-place { background:#fff; color:#0d1822; border-color:#fff; }
+.res-chip, #story-chip { font-weight:600; border-radius:8px; }
+#inv-slots, #btn-inv-more, .inv-slot, .full-inv-grid { border-color:var(--ui-bdr); }
+#inv-slots { border-radius:12px; }
+#btn-inv-more { border-radius:12px; }
+.act-btn, #action-row button { border-radius:10px; font-weight:700; }
+.swim-btn { border:1px solid var(--ui-bdr); border-radius:12px; background:var(--ui-bg); box-shadow:none; }
+#toast { background:#fff; color:#0d1822; border:none; border-radius:8px; font-weight:600; }

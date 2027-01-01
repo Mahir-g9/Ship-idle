@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Ship Idle</title>
-  <link rel="stylesheet" href="css/style.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Titan+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=1.5.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
 </head>
@@ -13,52 +13,8 @@
   <canvas id="world-canvas"></canvas>
   <main id="launch-screen">
     <div class="launch-top"><span class="version-badge" id="launch-version">v0.1.0</span></div>
-    <div class="launch-center">
-      <svg class="svg-logo" viewBox="0 0 380 185" xmlns="http://www.w3.org/2000/svg" aria-label="Ship Idle">
-        <defs>
-          <filter id="logoShadow" x="-15%" y="-15%" width="130%" height="145%">
-            <feDropShadow dx="0" dy="7" stdDeviation="0" flood-color="#071e38" flood-opacity="0.92"/>
-            <feDropShadow dx="0" dy="14" stdDeviation="6" flood-color="#041224" flood-opacity="0.45"/>
-          </filter>
-        </defs>
-        <g filter="url(#logoShadow)" font-family="'Titan One', 'Arial Rounded MT Bold', sans-serif" font-weight="400">
-          <g transform="rotate(-2.5 190 78)">
-            <text x="190" y="88" font-size="86" text-anchor="end" fill="#ffffff" stroke="#0b2540" stroke-width="18" stroke-linejoin="round" paint-order="stroke fill">SH</text>
-            <text x="242" y="88" font-size="86" text-anchor="start" fill="#ffffff" stroke="#0b2540" stroke-width="18" stroke-linejoin="round" paint-order="stroke fill">P</text>
-            <g transform="translate(216,58)" stroke="#0b2540" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" fill="none">
-              <circle cx="0" cy="-22" r="7"/><line x1="0" y1="-15" x2="0" y2="23"/><line x1="-12" y1="-8" x2="12" y2="-8"/><path d="M-15 10 C-15 26, 15 26, 15 10"/>
-            </g>
-            <g transform="translate(216,58)" stroke="#ffffff" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round" fill="none">
-              <circle cx="0" cy="-22" r="7" fill="#0b2540"/><line x1="0" y1="-15" x2="0" y2="23"/><line x1="-12" y1="-8" x2="12" y2="-8"/><path d="M-15 10 C-15 26, 15 26, 15 10"/>
-            </g>
-          </g>
-          <text x="190" y="162" font-size="86" text-anchor="middle" letter-spacing="1" fill="#ffffff" stroke="#0b2540" stroke-width="18" stroke-linejoin="round" paint-order="stroke fill" transform="rotate(1.5 190 150)">IDLE</text>
-        </g>
-      </svg>
-      <svg class="svg-boat" viewBox="0 0 320 230" xmlns="http://www.w3.org/2000/svg" aria-label="Wooden square raft">
-        <defs>
-          <linearGradient id="pTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c48a52"/><stop offset="100%" stop-color="#7c4e26"/></linearGradient>
-          <linearGradient id="hSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6b4220"/><stop offset="100%" stop-color="#3f2410"/></linearGradient>
-          <radialGradient id="lGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff6b8"/><stop offset="100%" stop-color="#ffcb57" stop-opacity="0"/></radialGradient>
-        </defs>
-        <ellipse cx="160" cy="186" rx="126" ry="24" fill="rgba(5,22,38,.36)"/>
-        <ellipse cx="160" cy="188" rx="112" ry="18" fill="none" stroke="rgba(224,242,254,.55)" stroke-width="3"/>
-        <polygon points="48,142 160,192 272,142 272,164 160,214 48,164" fill="url(#hSide)" stroke="#2e1808" stroke-width="3" stroke-linejoin="round"/>
-        <polygon points="160,92 272,142 160,192 48,142" fill="url(#pTop)" stroke="#40240f" stroke-width="3.5" stroke-linejoin="round"/>
-        <line x1="85" y1="125" x2="197" y2="175" stroke="#5a3519" stroke-width="2.5" opacity=".7"/>
-        <line x1="122" y1="109" x2="234" y2="159" stroke="#5a3519" stroke-width="2.5" opacity=".7"/>
-        <line x1="234" y1="125" x2="122" y2="175" stroke="#5a3519" stroke-width="2.5" opacity=".45"/>
-        <line x1="197" y1="109" x2="85" y2="159" stroke="#5a3519" stroke-width="2.5" opacity=".45"/>
-        <line x1="160" y1="93" x2="270" y2="142" stroke="#ffe5ad" stroke-width="2.5" opacity=".65"/>
-        <rect x="182" y="114" width="34" height="28" rx="3" fill="#c48a52" stroke="#4f2f14" stroke-width="2.2"/>
-        <rect x="108" y="124" width="26" height="26" rx="4" fill="#3a6b8c" stroke="#1b3a50" stroke-width="2.2"/>
-        <rect x="155" y="24" width="10" height="122" rx="4" fill="#6b4220" stroke="#361e0c" stroke-width="2.5"/>
-        <path d="M165 36 Q216 52 214 102 Q186 92 165 98 Z" fill="#fff3d6" stroke="#6e5435" stroke-width="2.5" stroke-linejoin="round"/>
-        <circle cx="140" cy="68" r="24" fill="url(#lGlow)"/>
-        <rect x="134" y="60" width="12" height="15" rx="3" fill="#fff0a6" stroke="#4a2e10" stroke-width="2"/>
-      </svg>
-    </div>
-    <div class="launch-bottom"><button class="btn-play" id="btn-play">PLAY</button></div>
+    <div class="launch-center"><h1 class="title">Ship Idle</h1><p class="tag">Build your raft. Survive the sea.</p></div>
+    <div class="launch-bottom"><button class="btn-play" id="btn-play">Play</button></div>
   </main>
 
   <section id="game-screen" class="hidden">
@@ -174,14 +130,14 @@
   <div id="toast"></div>
 
   
-  <script src="js/icons.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/bg-ocean.js"></script>
-  <script src="js/world.js"></script>
-  <script src="js/gameplay.js"></script>
-  <script src="js/story-combat.js"></script>
-  <script src="js/controls.js"></script>
+  <script src="js/icons.js?v=1.5.0"></script>
+  <script src="js/config.js?v=1.5.0"></script>
+  <script src="js/bg-ocean.js?v=1.5.0"></script>
+  <script src="js/world.js?v=1.5.0"></script>
+  <script src="js/gameplay.js?v=1.5.0"></script>
+  <script src="js/story-combat.js?v=1.5.0"></script>
+  <script src="js/controls.js?v=1.5.0"></script>
 
-  <script src="js/realism.js"></script>
+  <script src="js/realism.js?v=1.5.0"></script>
 </body>
 </html>
