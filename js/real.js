@@ -92,9 +92,11 @@
       requestAnimationFrame(tick);
       const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
       if (state.screen === "launch") return;
+      wet.visible = window.GFX !== "low";
+      if (!wet.visible) { drops.splice(0).forEach(d => fpSheet.remove(d.m)); return; }
       ripple.offset.x = (now * .000018) % 1; ripple.offset.y = (now * .000011) % 1;
       next -= dt;
-      if (next <= 0) { splashAboard(); next = R(.8, 2.4) / (1 + state.waveBoost * 3); }
+      if (next <= 0) { splashAboard(); next = R(.8, 2.4) / (1 + state.waveBoost * 3) * (window.GFX === "medium" ? 2.5 : 1); }
       for (let i = drops.length - 1; i >= 0; i--) {
         const d = drops[i], p = d.m.position;
         d.vx += -fpSheet.rotation.z * 14 * dt; d.vz += fpSheet.rotation.x * 14 * dt;

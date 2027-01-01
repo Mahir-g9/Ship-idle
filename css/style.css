@@ -215,3 +215,6 @@ html, body, button { font-family:'Barlow',system-ui,sans-serif; }
 .inv-slot svg { width:32px; height:32px; }
 .icon-btn { width:42px; height:42px; border-radius:12px; }
 #btn-place, .act-btn { border-radius:12px; min-width:84px; }
+
+/* === v2.1.0 quality === */
+#gfx-row { display:flex; gap:6px; }

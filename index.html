@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Ship Idle</title>
-  <link rel="stylesheet" href="css/style.css?v=2.0.0" />
+  <link rel="stylesheet" href="css/style.css?v=2.1.0" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
@@ -73,6 +73,7 @@
       <div class="modal-header"><h2 class="modal-title">Settings</h2><button class="close-btn" id="close-settings">×</button></div>
       <div class="setting-row"><span>Sound</span><button class="toggle-btn on" id="toggle-sound">ON</button></div>
       <div class="setting-row"><span>Sky / Time</span><button class="toggle-btn" id="toggle-sky">DAY</button></div>
+      <div class="setting-row"><span>Quality</span><div id="gfx-row"><button class="toggle-btn" data-q="low">Low</button><button class="toggle-btn" data-q="medium">Medium</button><button class="toggle-btn" data-q="ultra">Ultra</button></div></div>
       <div class="gfx-head">Graphics</div>
             <div class="look-grid" id="look-grid">
         <button class="look-card active" data-look="natural"><div class="look-prev" style="background:linear-gradient(#2c78c2,#9ad4f2);--sun:#fff7cf;--sea:#0f6494"></div><div class="look-name">Natural</div></button>
@@ -117,18 +118,19 @@
   <div id="toast"></div>
 
   
-  <script src="js/icons.js?v=2.0.0"></script>
-  <script src="js/config.js?v=2.0.0"></script>
-  <script src="js/bg-ocean.js?v=2.0.0"></script>
-  <script src="js/world.js?v=2.0.0"></script>
-  <script src="js/gameplay.js?v=2.0.0"></script>
-  <script src="js/story-combat.js?v=2.0.0"></script>
-  <script src="js/controls.js?v=2.0.0"></script>
+  <script src="js/icons.js?v=2.1.0"></script>
+  <script src="js/config.js?v=2.1.0"></script>
+  <script src="js/bg-ocean.js?v=2.1.0"></script>
+  <script src="js/world.js?v=2.1.0"></script>
+  <script src="js/gameplay.js?v=2.1.0"></script>
+  <script src="js/story-combat.js?v=2.1.0"></script>
+  <script src="js/controls.js?v=2.1.0"></script>
 
-  <script src="js/realism.js?v=2.0.0"></script>
+  <script src="js/realism.js?v=2.1.0"></script>
 <script>(function shopBagSync(){var a=document.getElementById("res-hud"),b=document.getElementById("shop-bag");function s(){b.innerHTML=a.innerHTML}new MutationObserver(s).observe(a,{childList:true,subtree:true,characterData:true});s()})();</script>
-<script src="js/shop.js?v=2.0.0"></script>
-<script src="js/fx.js?v=2.0.0"></script>
-<script src="js/real.js?v=2.0.0"></script>
+<script src="js/shop.js?v=2.1.0"></script>
+<script src="js/fx.js?v=2.1.0"></script>
+<script src="js/real.js?v=2.1.0"></script>
+<script src="js/gfx.js?v=2.1.0"></script>
 </body>
 </html>
