@@ -52,7 +52,7 @@ function updateHotbarUI() {
       };
     } else {
       b.className = "inv-slot empty";
-      b.onclick = (e) => e.stopPropagation();
+      b.onclick = (e) => { e.stopPropagation(); heldItem = null; updateHotbarUI(); updateHeldVisual(); };
     }
     bar.appendChild(b);
   }
