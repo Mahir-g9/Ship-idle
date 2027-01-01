@@ -6,7 +6,7 @@
   function save() {
     if (!ready) return;
     const g = {}; KEEP.forEach(k => g[k] = game[k]);
-    const placed = placedMeshes.map(m => ({ k: m.isGroup ? "stairs" : "boards", p: m.position.toArray(), r: [m.rotation.x, m.rotation.y, m.rotation.z, m.rotation.order] }));
+    const placed = placedMeshes.map(m => ({ k: m.userData.kind || (m.isGroup ? "stairs" : "boards"), p: m.position.toArray(), r: [m.rotation.x, m.rotation.y, m.rotation.z, m.rotation.order] }));
     const pos = state.screen === "launch" && data ? data.pos : [fp.x, fp.y, fp.z, fp.yaw, fp.pitch];
     data = { inv: Object.assign({}, inv), g: g, br: breakResist, placed: placed, pos: pos };
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}

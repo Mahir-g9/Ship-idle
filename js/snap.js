@@ -32,7 +32,7 @@
   const cache = {}, ray = new THREE.Raycaster(), one = new THREE.Vector3(1, 1, 1);
   const base = k => cache[k] || (cache[k] = new THREE.Box3().setFromObject(geo(k)));
   const boxAt = (k, p, q) => base(k).clone().applyMatrix4(new THREE.Matrix4().compose(p, q, one));
-  const kindOf = m => m.isGroup ? "stairs" : "boards";
+  const kindOf = m => m.userData.kind || (m.isGroup ? "stairs" : "boards");
   let snapped = false;
   function aim() {
     fpSheet.updateMatrixWorld(); fpCam.updateMatrixWorld();
@@ -45,7 +45,7 @@
     const hit = aim();
     
     const prop = isProp(heldItem);
-    const e = new THREE.Euler(prop ? 0 : calcPlaceAngle(), Math.round(fp.yaw / (Math.PI / 2)) * (Math.PI / 2), 0, "YXZ");
+    const e = new THREE.Euler(prop || heldItem === "ladder" ? 0 : calcPlaceAngle(), Math.round(fp.yaw / (Math.PI / 2)) * (Math.PI / 2), 0, "YXZ");
     const q = new THREE.Quaternion().setFromEuler(e);
     const gb = prop ? new THREE.Box3().setFromObject(buildPlaceableGeo(heldItem)) : boxAt(heldItem, new THREE.Vector3(), q);
     const onPiece = hit && hit.object !== fpSheet;
@@ -62,7 +62,7 @@
       const x = Math.round(flat.x / 1.8) * 1.8, z = Math.round(flat.z / 1.8) * 1.8;
       const outside = Math.abs(x) > SHEET || Math.abs(z) > SHEET;
       if (outside && prop) return;
-      const wall = !prop && window.buildMode === "wall";
+      const wall = !prop && (window.buildMode === "wall" || heldItem === "ladder");
       const low = !wall && !prop && (window.tilt === 2 || (window.tilt === 0 && outside && heldItem === "boards"));
       const flush = low || (upper && !wall && !prop && window.tilt === 0);
       p.set(x, flush ? level - gb.max.y : level - gb.min.y, z);
@@ -122,7 +122,7 @@
     }
     const feet = fp.y - EYE;
     let floor = -99;
-    placedMeshes.forEach(m => (m.isGroup ? m.children : [m]).forEach(s => {
+    placedMeshes.filter(m => m.userData.kind !== "ladder").forEach(m => (m.isGroup ? m.children : [m]).forEach(s => {
       const b = new THREE.Box3().setFromObject(s);
       if (fp.x > b.min.x - 0.15 && fp.x < b.max.x + 0.15 && fp.z > b.min.z - 0.15 && fp.z < b.max.z + 0.15 && b.max.y <= feet + 0.45) floor = Math.max(floor, b.max.y);
     }));

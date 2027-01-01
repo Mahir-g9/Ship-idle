@@ -36,7 +36,7 @@ function updateHotbarUI() {
   const bar = $("inv-slots"); if (!bar) return;
   bar.innerHTML = "";
   bar.classList.remove("hidden");
-  const owned = [["rod","Fishing Rod"],["boards","Wood"],["stairs","Stair"]].filter(([k]) => (inv[k] || 0) > 0).concat(window.propList ? window.propList() : []);
+  const owned = [["rod","Fishing Rod"],["boards","Wood"],["stairs","Stair"],["ladder","Ladder"]].filter(([k]) => (inv[k] || 0) > 0).concat(window.propList ? window.propList() : []);
   for (let i = 0; i < 4; i++) {
     const b = document.createElement("button");
     const entry = owned[i];
@@ -46,7 +46,7 @@ function updateHotbarUI() {
       b.innerHTML = `<span class="inv-ic">${svgIcon(k)}</span><span class="inv-qt">${qty}</span>`;
       b.onclick = (e) => {
         e.stopPropagation();
-        if (k !== "boards" && k !== "stairs" && k !== "rod" && !window.isProp(k)) return toast(`${label}: ${qty}/${MAX_STACK}`);
+        if (k !== "boards" && k !== "stairs" && k !== "rod" && !window.isProp(k) && k !== "ladder") return toast(`${label}: ${qty}/${MAX_STACK}`);
         heldItem = heldItem === k ? null : k;
         updateHotbarUI(); updateHeldVisual();
       };
@@ -66,7 +66,7 @@ function updateHotbarUI() {
 function renderFullInv() {
   const box = $("full-inv-grid"); if (!box) return;
   box.innerHTML = "";
-  const owned = [["rod","Fishing Rod"],["boards","Wood"],["stairs","Stair"]].filter(([k]) => (inv[k] || 0) > 0).concat(window.propList ? window.propList() : []);
+  const owned = [["rod","Fishing Rod"],["boards","Wood"],["stairs","Stair"],["ladder","Ladder"]].filter(([k]) => (inv[k] || 0) > 0).concat(window.propList ? window.propList() : []);
   for (let i = 0; i < 12; i++) {
     const c = document.createElement("div");
     const entry = owned[i];
@@ -76,7 +76,7 @@ function renderFullInv() {
       c.innerHTML = `<span class="inv-ic">${svgIcon(k)}</span><span class="inv-qt">${qty}</span>`;
       c.title = `${name} (${qty}/${MAX_STACK})`;
       c.onclick = () => {
-        if (k === "boards" || k === "stairs" || k === "rod" || window.isProp(k)) {
+        if (k === "boards" || k === "stairs" || k === "rod" || window.isProp(k) || k === "ladder") {
           heldItem = k; updateHotbarUI(); updateHeldVisual();
           $("modal-inv").classList.add("hidden");
         } else {
@@ -91,6 +91,14 @@ function renderFullInv() {
 }
 
 function buildPlaceableGeo(kind) {
+  if (kind === "ladder") {
+    const g = new THREE.Group();
+    const mat = window.woodMat || new THREE.MeshStandardMaterial({ color:"#9c6639", roughness:0.86 });
+    [-0.36, 0.36].forEach(x => { const r = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.8, 0.1), mat); r.position.x = x; g.add(r); });
+    for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.08, 0.08), mat); s.position.y = -0.75 + i * 0.3; g.add(s); }
+    g.userData.kind = "ladder";
+    return g;
+  }
   if (kind === "stairs") {
     const g = new THREE.Group();
     const mat = window.woodMat || new THREE.MeshStandardMaterial({ color:"#9c6639", roughness:0.86, metalness:0.02 });
