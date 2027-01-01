@@ -305,3 +305,7 @@ body.swimming #br-actions { bottom:calc(env(safe-area-inset-bottom) + 170px); }
   #q-track { top:calc(env(safe-area-inset-top) + 62px); max-width:240px; }
   #raid-chip { top:calc(env(safe-area-inset-top) + 112px); max-width:260px; }
 }
+
+/* === v6.4.0 backup === */
+#modal-settings .setting-row.backup { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; }
+#save-code { width:100%; box-sizing:border-box; border-radius:10px; padding:8px; font-size:11px; user-select:text; -webkit-user-select:text; pointer-events:auto; }
