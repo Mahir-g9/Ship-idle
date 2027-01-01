@@ -94,9 +94,9 @@ function buildPlaceableGeo(kind) {
   if (kind === "stairs") {
     const g = new THREE.Group();
     const mat = window.woodMat || new THREE.MeshStandardMaterial({ color:"#9c6639", roughness:0.86, metalness:0.02 });
-    for (let i = 0; i < 4; i++) {
-      const s = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.14, 0.48), mat);
-      s.position.set(0, i * 0.28, -i * 0.42); g.add(s);
+    for (let i = 0; i < 3; i++) {
+      const s = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.28, (3 - i) * 0.5), mat);
+      s.position.set(0, i * 0.28, -i * 0.25); g.add(s);
     }
     return g;
   }

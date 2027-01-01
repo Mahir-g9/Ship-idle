@@ -22,7 +22,7 @@
     if (!u.loose) return;
     let tx = 0, tz = 0;
     if (top > water && p.y <= top + 0.12 && u.vy <= 0) {
-      p.y = top + 0.08; u.vy = 0;
+      p.y = top + (m.isGroup ? 0.14 : 0.08); u.vy = 0;
       u.vx *= 1 - 3 * dt; u.vz *= 1 - 3 * dt; u.spin *= 1 - 3 * dt;
     } else if (p.y <= water + 0.1) {
       if (u.vy < -3 && window.addRipple) addRipple(p.x, p.z, 0.2, false);

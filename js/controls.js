@@ -149,3 +149,5 @@ if ($("btn-br-attack")) $("btn-br-attack").addEventListener("pointerdown", (e) =
   if (heldItem === "rod") { if (typeof triggerRodAction === "function") triggerRodAction(); }
   else if (typeof fireWeapon === "function") fireWeapon();
 });
+
+;(function settingsResume(){ const m = $("modal-settings"); let open = false; new MutationObserver(() => { const now = !m.classList.contains("hidden"); if (open && !now) { fp.paused = false; fp.lastT = performance.now(); } open = now; }).observe(m, { attributes: true, attributeFilter: ["class"] }); })();
