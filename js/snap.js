@@ -60,7 +60,8 @@
       const outside = Math.abs(x) > SHEET || Math.abs(z) > SHEET;
       if (outside && prop) return;
       const wall = !prop && window.buildMode === "wall";
-      p.set(x, outside && !wall && heldItem === "boards" ? 0.14 - gb.max.y : 0.14 - gb.min.y, z);
+      const low = !wall && !prop && (window.tilt === 2 || (window.tilt === 0 && outside && heldItem === "boards"));
+      p.set(x, low ? 0.14 - gb.max.y : 0.14 - gb.min.y, z);
       if (wall) {
         const a = Math.abs(Math.sin(e.y)) > 0.5 ? "x" : "z";
         p[a] = Math.round((flat[a] - 0.9) / 1.8) * 1.8 + 0.9;
