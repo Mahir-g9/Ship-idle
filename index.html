@@ -40,24 +40,31 @@
     #toast { position:fixed; top:68px; left:50%; transform:translateX(-50%); z-index:40; background:rgba(7,25,45,.92); color:#fff3c4; border:1px solid rgba(255,240,194,.35); border-radius:999px; padding:7px 15px; font-size:12px; font-weight:800; opacity:0; pointer-events:none; transition:opacity .18s ease; }
     #toast.show { opacity:1; }
   </style>
+  <link href="https://fonts.googleapis.com/css2?family=Titan+One&display=swap" rel="stylesheet" />
 </head>
 <body>
   <canvas id="world-canvas"></canvas>
   <main id="launch-screen">
-    <div class="launch-top"><span class="version-badge" id="launch-version">v0.0.2</span></div>
+    <div class="launch-top"><span class="version-badge" id="launch-version">v0.0.3</span></div>
     <div class="launch-center">
-      <svg class="svg-logo" viewBox="0 0 360 175" xmlns="http://www.w3.org/2000/svg" aria-label="Ship Idle">
+      <svg class="svg-logo" viewBox="0 0 380 185" xmlns="http://www.w3.org/2000/svg" aria-label="Ship Idle">
         <defs>
-          <linearGradient id="lgW" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="100%" stop-color="#d7ebf8"/></linearGradient>
-          <linearGradient id="lgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff8d6"/><stop offset="100%" stop-color="#f3c969"/></linearGradient>
+          <filter id="logoShadow" x="-15%" y="-15%" width="130%" height="145%">
+            <feDropShadow dx="0" dy="7" stdDeviation="0" flood-color="#071e38" flood-opacity="0.92"/>
+            <feDropShadow dx="0" dy="14" stdDeviation="6" flood-color="#041224" flood-opacity="0.45"/>
+          </filter>
         </defs>
-        <g transform="translate(180,26)" fill="none" stroke="#ffd166" stroke-width="4.5" stroke-linecap="round">
-          <circle cx="0" cy="-12" r="5" fill="#0d2b45"/><line x1="0" y1="-7" x2="0" y2="12"/><line x1="-10" y1="-1" x2="10" y2="-1"/><path d="M-12 6 C-12 15,12 15,12 6"/>
+        <g filter="url(#logoShadow)" font-family="'Titan One', 'Arial Rounded MT Bold', sans-serif" font-weight="400" text-anchor="middle">
+          <text x="190" y="88" font-size="86" letter-spacing="-1" fill="#ffffff" stroke="#0b2540" stroke-width="18" stroke-linejoin="round" paint-order="stroke fill" transform="rotate(-2.5 190 78)">SH<tspan fill-opacity="0">I</tspan>P</text>
+          <!-- Integrated white anchor replacing the I in SHIP -->
+          <g transform="translate(204,58) rotate(-2.5)" stroke="#0b2540" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" fill="none">
+            <circle cx="0" cy="-22" r="7"/><line x1="0" y1="-15" x2="0" y2="23"/><line x1="-13" y1="-8" x2="13" y2="-8"/><path d="M-16 10 C-16 26, 16 26, 16 10"/>
+          </g>
+          <g transform="translate(204,58) rotate(-2.5)" stroke="#ffffff" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round" fill="none">
+            <circle cx="0" cy="-22" r="7" fill="#0b2540"/><line x1="0" y1="-15" x2="0" y2="23"/><line x1="-13" y1="-8" x2="13" y2="-8"/><path d="M-16 10 C-16 26, 16 26, 16 10"/>
+          </g>
+          <text x="190" y="162" font-size="86" letter-spacing="1" fill="#ffffff" stroke="#0b2540" stroke-width="18" stroke-linejoin="round" paint-order="stroke fill" transform="rotate(1.5 190 150)">IDLE</text>
         </g>
-        <text x="180" y="96" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="76" font-weight="900" letter-spacing="3" fill="#0b2540" stroke="#0b2540" stroke-width="14" stroke-linejoin="round" transform="translate(0,6)">SHIP</text>
-        <text x="180" y="96" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="76" font-weight="900" letter-spacing="3" fill="url(#lgW)" stroke="#0b2540" stroke-width="7" stroke-linejoin="round">SHIP</text>
-        <text x="180" y="152" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="60" font-weight="900" letter-spacing="8" fill="#0b2540" stroke="#0b2540" stroke-width="12" stroke-linejoin="round" transform="translate(0,5)">IDLE</text>
-        <text x="180" y="152" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="60" font-weight="900" letter-spacing="8" fill="url(#lgG)" stroke="#0b2540" stroke-width="6" stroke-linejoin="round">IDLE</text>
       </svg>
       <svg class="svg-boat" viewBox="0 0 320 230" xmlns="http://www.w3.org/2000/svg" aria-label="Wooden square raft">
         <defs>
@@ -115,7 +122,7 @@
   <div id="toast"></div>
 
   <script>
-    const APP_VERSION = "v0.0.2";
+    const APP_VERSION = "v0.0.3";
     const IS_DEV_BUILD = true;
     const state = { screen:"launch", soundOn:true, isNight:false, godMode:false, freeBuild:false, waveBoost:0 };
     const $ = (id) => document.getElementById(id);
