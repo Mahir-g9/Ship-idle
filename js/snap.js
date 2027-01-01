@@ -80,6 +80,14 @@
       else if (Math.abs(n.x) > Math.abs(n.z)) p.x = n.x > 0 ? b.max.x - gb.min.x : b.min.x - gb.max.x;
       else p.z = n.z > 0 ? b.max.z - gb.min.z : b.min.z - gb.max.z;
     }
+    if (heldItem === "boards" && window.buildMode === "floor" && o !== fpSheet && o.userData.l) {
+      const b = boxAt(kindOf(o), o.userData.l.p, o.userData.l.q), d = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+      if (d.y > 1) {
+        const a = d.x < d.z ? "x" : "z";
+        p.set(c.x, b.max.y - gb.max.y, c.z);
+        p[a] = c[a] + (r.origin[a] < c[a] ? -0.9 : 0.9);
+      }
+    }
     ghostMesh.userData.l = { p: p.clone(), q: q };
     ghostMesh.position.copy(p).applyMatrix4(fpSheet.matrixWorld);
     ghostMesh.quaternion.copy(fpSheet.quaternion).multiply(q);
@@ -120,6 +128,18 @@
       ghost();
       if (isProp(heldItem)) document.getElementById("btn-place").classList.remove("hidden");
     }
+    placedMeshes.filter(m => m.userData.kind !== "ladder").forEach(m => (m.isGroup ? m.children : [m]).forEach(w => {
+      const b = new THREE.Box3().setFromObject(w), low = fp.y - EYE;
+      if (b.max.y <= low + 0.45 || b.min.y >= fp.y + 0.1) return;
+      const left = fp.x - (b.min.x - 0.3), right = b.max.x + 0.3 - fp.x, back = fp.z - (b.min.z - 0.3), front = b.max.z + 0.3 - fp.z;
+      const least = Math.min(left, right, back, front);
+      if (least <= 0) return;
+      if (least === left) fp.x -= left;
+      else if (least === right) fp.x += right;
+      else if (least === back) fp.z -= back;
+      else fp.z += front;
+      fpCam.position.x = fp.x; fpCam.position.z = fp.z;
+    }));
     const feet = fp.y - EYE;
     let floor = -99;
     placedMeshes.filter(m => m.userData.kind !== "ladder").forEach(m => (m.isGroup ? m.children : [m]).forEach(s => {
