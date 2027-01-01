@@ -56,6 +56,40 @@
     const p = new THREE.Vector3();
     let o = onPiece ? hit.object : fpSheet;
     while (o !== fpSheet && placedMeshes.indexOf(o) < 0 && o.parent) o = o.parent;
+    if (heldItem === "boards") {
+      let found = null, best = 9, tmp = new THREE.Vector3();
+      placedMeshes.forEach(m => {
+        if (!m.userData.l) return;
+        const b = boxAt(kindOf(m), m.userData.l.p, m.userData.l.q);
+        if (b.max.y - b.min.y <= 1) return;
+        b.max.y += 1.8;
+        if (!r.intersectBox(b, tmp)) return;
+        const d = tmp.distanceTo(r.origin);
+        if (d < best) { best = d; found = m; }
+      });
+      if (found) {
+        for (let up = true; up;) {
+          up = false;
+          const a = found.userData.l.p;
+          placedMeshes.forEach(m => {
+            const l = m.userData.l;
+            if (l && Math.abs(l.p.x - a.x) < 0.1 && Math.abs(l.p.z - a.z) < 0.1 && l.p.y > found.userData.l.p.y + 1 && l.p.y < found.userData.l.p.y + 2.2) { found = m; up = true; }
+          });
+        }
+        const l = found.userData.l, b = boxAt(kindOf(found), l.p, l.q), c = b.getCenter(new THREE.Vector3()), size = b.getSize(new THREE.Vector3());
+        if (window.buildMode === "wall") { q.copy(l.q); p.set(c.x, b.max.y + 0.9, c.z); }
+        else {
+          const a = size.x < size.z ? "x" : "z";
+          p.set(c.x, b.max.y - gb.max.y, c.z);
+          p[a] = c[a] + (r.origin[a] < c[a] ? -0.9 : 0.9);
+        }
+        ghostMesh.userData.l = { p: p.clone(), q: q.clone() };
+        ghostMesh.position.copy(p).applyMatrix4(fpSheet.matrixWorld);
+        ghostMesh.quaternion.copy(fpSheet.quaternion).multiply(q);
+        snapped = true;
+        return;
+      }
+    }
     if (upper && flat && hit && flat.distanceTo(r.origin) < hit.distance) o = fpSheet;
     if (o === fpSheet || !o.userData.l) {
       if (!flat || flat.distanceTo(r.origin) > 10) return;
