@@ -2,7 +2,7 @@
     const FACE_STEPS = [2, 4, 8, 16]; // 2x2=4 (min), 4x4=16, 8x8=64, 16x16=256 faces per square unit
     let fpInit = false, fpR, fpSc, fpCam, fpSea, fpSheet, fpRim, fpClouds = [], fpHemi, fpDir, fpEnv;
     const splashes = []; let splashGeo = null, splashMat = null;
-    const fp = { x:0, y:1.7, z:2.2, vy:0, yaw:0, pitch:-0.05, onGround:true, inWater:false, jumpHeld:false, breath:5.0, paused:false, splashOn:true, faceIdx:1, jx:0, jy:0, joyId:null, lookId:null, lx:0, ly:0, lastT:0, wasInWater:false };
+    const fp = { x:0, y:1.7, z:2.2, vy:0, yaw:0, pitch:-0.05, onGround:true, inWater:false, jumpHeld:false, swimUp:false, swimDown:false, breath:5.0, paused:false, splashOn:true, faceIdx:1, jx:0, jy:0, joyId:null, lookId:null, lx:0, ly:0, lastT:0, wasInWater:false };
     const EYE = 1.7, GRAV = -19, JUMP = 7.4, SPEED = 4.6, SHEET = 4.5, WATER_Y = -0.25;
 
     const waveH = (x, z, t) => Math.sin(x * 0.32 + t * 2.0) * Math.cos(-z * 0.28 + t * 1.5) * (0.16 + state.waveBoost * 0.38);
@@ -107,7 +107,24 @@
       fpSea.rotation.x = -Math.PI / 2; fpSea.position.y = WATER_Y; fpSc.add(fpSea);
 
       // Plain white square sheet with wave physics (bobs, pitches, rolls)
-      fpSheet = new THREE.Mesh(new THREE.BoxGeometry(SHEET * 2, 0.28, SHEET * 2), new THREE.MeshStandardMaterial({ color:"#f8fafc", roughness:0.88, metalness:0.02 }));
+      const wc = document.createElement("canvas"); wc.width = wc.height = 512;
+      const wg = wc.getContext("2d"); wg.fillStyle = "#9c6639"; wg.fillRect(0, 0, 512, 512);
+      const planks = 6, ph = 512 / planks;
+      for (let i = 0; i < planks; i++) {
+        const y = i * ph, tone = i % 2 === 0 ? "#a97142" : "#945f34";
+        wg.fillStyle = tone; wg.fillRect(0, y + 2, 512, ph - 4);
+        for (let g = 0; g < 18; g++) {
+          wg.strokeStyle = g % 2 ? "rgba(62,36,16,0.2)" : "rgba(255,224,180,0.1)";
+          wg.lineWidth = 1.5 + (g % 3);
+          wg.beginPath(); wg.moveTo(0, y + 6 + g * (ph / 19));
+          wg.bezierCurveTo(170, y + g * (ph / 19) + 4, 340, y + g * (ph / 19) - 4, 512, y + 6 + g * (ph / 19));
+          wg.stroke();
+        }
+        wg.fillStyle = "#3b2310"; wg.fillRect(0, y, 512, 4);
+        [24, 488].forEach(nx => { wg.beginPath(); wg.arc(nx, y + ph * 0.5, 4, 0, Math.PI * 2); wg.fill(); });
+      }
+      const woodTex = new THREE.CanvasTexture(wc);
+      fpSheet = new THREE.Mesh(new THREE.BoxGeometry(SHEET * 2, 0.28, SHEET * 2), new THREE.MeshStandardMaterial({ map:woodTex, bumpMap:woodTex, bumpScale:0.08, roughness:0.78, metalness:0.04 }));
       fpSheet.receiveShadow = true; fpSc.add(fpSheet);
       fpRim = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(SHEET * 2, 0.29, SHEET * 2)), new THREE.LineBasicMaterial({ color:"#94a3b8" }));
       fpSheet.add(fpRim);
@@ -158,10 +175,11 @@
         fp.y = sheetTopY + EYE; fp.vy = 0; fp.onGround = true;
       } else if (fp.inWater) {
         fp.onGround = false;
-        fp.vy += (fp.jumpHeld ? 14.5 : -2.6) * dt;
-        fp.vy *= 0.92;
+        const dirY = (fp.swimUp || fp.jumpHeld) ? 14.5 : (fp.swimDown ? -12.0 : -1.2);
+        fp.vy += dirY * dt;
+        fp.vy *= 0.90;
         fp.y += fp.vy * dt;
-        if (fp.y > surfY + 1.25 && !fp.jumpHeld) fp.y = surfY + 1.25;
+        if (fp.y > surfY + 1.2 && !(fp.swimUp || fp.jumpHeld)) fp.y = surfY + 1.2;
       } else {
         fp.onGround = false;
         fp.vy += GRAV * dt;
@@ -171,6 +189,8 @@
       // 5-second Breath System when head is underwater
       const headUnder = fp.y < surfY + 0.05;
       $("uw-tint").classList.toggle("on", headUnder);
+      $("btn-jump").classList.toggle("hidden", fp.inWater);
+      $("swim-btns").classList.toggle("hidden", !fp.inWater);
       if (headUnder) {
         fp.breath = Math.max(0, fp.breath - dt);
         if (fp.breath <= 0) { toast("Out of breath! Respawned on raft"); resetPlayer(); }

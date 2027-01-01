@@ -63,3 +63,13 @@
     const origPlay = $("btn-play").onclick;
     $("btn-play").onclick = () => { origPlay(); initFP(); resizeFP(); fp.paused = false; fp.lastT = performance.now(); };
     addEventListener("load", () => { resize(); sync(); requestAnimationFrame(draw); });
+
+const su = $("btn-swim-up"), sd = $("btn-swim-down");
+if (su && sd) {
+  su.addEventListener("pointerdown", (e) => { e.stopPropagation(); fp.swimUp = true; });
+  const endSu = () => { fp.swimUp = false; };
+  su.addEventListener("pointerup", endSu); su.addEventListener("pointercancel", endSu); su.addEventListener("pointerleave", endSu);
+  sd.addEventListener("pointerdown", (e) => { e.stopPropagation(); fp.swimDown = true; });
+  const endSd = () => { fp.swimDown = false; };
+  sd.addEventListener("pointerup", endSd); sd.addEventListener("pointercancel", endSd); sd.addEventListener("pointerleave", endSd);
+}
