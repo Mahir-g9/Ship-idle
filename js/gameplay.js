@@ -46,7 +46,7 @@ function updateHotbarUI() {
       b.innerHTML = `<span class="inv-ic">${svgIcon(k)}</span><span class="inv-qt">${qty}</span>`;
       b.onclick = (e) => {
         e.stopPropagation();
-        if (k !== "boards" && k !== "stairs" && k !== "rod" && !window.isProp(k) && k !== "ladder") return toast(`${label}: ${qty}/${MAX_STACK}`);
+        if (k !== "boards" && k !== "stairs" && k !== "rod" && !window.isProp(k) && k !== "ladder" && !(window.isItem && window.isItem(k))) return toast(`${label}: ${qty}/${MAX_STACK}`);
         heldItem = heldItem === k ? null : k;
         updateHotbarUI(); updateHeldVisual();
       };
@@ -76,7 +76,7 @@ function renderFullInv() {
       c.innerHTML = `<span class="inv-ic">${svgIcon(k)}</span><span class="inv-qt">${qty}</span>`;
       c.title = `${name} (${qty}/${MAX_STACK})`;
       c.onclick = () => {
-        if (k === "boards" || k === "stairs" || k === "rod" || window.isProp(k) || k === "ladder") {
+        if (k === "boards" || k === "stairs" || k === "rod" || window.isProp(k) || k === "ladder" || (window.isItem && window.isItem(k))) {
           heldItem = k; updateHotbarUI(); updateHeldVisual();
           $("modal-inv").classList.add("hidden");
         } else {

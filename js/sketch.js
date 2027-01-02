@@ -21,6 +21,7 @@
 
   const TABS = [["Building & Sailing", ["stair", "ladder", "reinforce", "motor", "buy-board"]], ["Defence", ["turret"]], ["Home", ["lantern", "bunk"]]];
   const COST = { stair: { boards: 2 }, ladder: { boards: 2 }, reinforce: { boards: 3 }, motor: { copper: 3, metal: 1 }, "buy-board": { money: 2 }, turret: { metal: 2, copper: 1 }, lantern: { boards: 2 }, bunk: { boards: 4 } };
+  if (window.ITEM_LIST) { TABS.push(["Decor", ITEM_LIST]); Object.assign(COST, ITEM_COST); }
   let tab = 0, pick = "stair", qty = 1;
   const page = document.querySelector("#modal-upgrade .shop-page"), shop = el("sk-shop", page);
   const src = id => $id("trade-" + id).closest(".shop-card");

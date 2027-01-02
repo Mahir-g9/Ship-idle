@@ -30,7 +30,7 @@
   };
 
   const cache = {}, ray = new THREE.Raycaster(), one = new THREE.Vector3(1, 1, 1);
-  const base = k => cache[k] || (cache[k] = new THREE.Box3().setFromObject(geo(k)));
+  const base = k => cache[k] || (cache[k] = new THREE.Box3().setFromObject(buildPlaceableGeo(k)));
   const boxAt = (k, p, q) => base(k).clone().applyMatrix4(new THREE.Matrix4().compose(p, q, one));
   const kindOf = m => m.userData.kind || (m.isGroup ? "stairs" : "boards");
   let snapped = false;
@@ -45,7 +45,7 @@
     const hit = aim();
     
     const prop = isProp(heldItem);
-    const e = new THREE.Euler(prop || heldItem === "ladder" ? 0 : calcPlaceAngle(), Math.round(fp.yaw / (Math.PI / 2)) * (Math.PI / 2), 0, "YXZ");
+    const e = new THREE.Euler(prop || heldItem === "ladder" || (window.isItem && window.isItem(heldItem)) ? 0 : calcPlaceAngle(), Math.round(fp.yaw / (Math.PI / 2)) * (Math.PI / 2), 0, "YXZ");
     const q = new THREE.Quaternion().setFromEuler(e);
     const gb = prop ? new THREE.Box3().setFromObject(buildPlaceableGeo(heldItem)) : boxAt(heldItem, new THREE.Vector3(), q);
     const onPiece = hit && hit.object !== fpSheet;

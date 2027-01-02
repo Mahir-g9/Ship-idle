@@ -29,7 +29,7 @@
   }
   function skin() {
     placedMeshes.forEach(m => {
-      if (m.userData.skinned || m.userData.kind === "ladder") return;
+      if (m.userData.skinned || m.userData.kind) return;
       m.userData.skinned = true;
       const mat = pool.length < 96 ? wood() : pool[Math.floor(R(0, pool.length))];
       if (pool.length < 96) pool.push(mat);
