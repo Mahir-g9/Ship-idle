@@ -3,22 +3,33 @@
   const cam = new THREE.PerspectiveCamera(), size = new THREE.Vector2();
   const pos = new THREE.Vector3(), dir = new THREE.Vector3(), up = new THREE.Vector3(), q = new THREE.Quaternion();
   let rt = null;
+  const HEAD = [
+    "uniform sampler2D uMirror; uniform float uMirrorOn; varying vec4 vMirror; varying vec3 vSeaPos;",
+    "uniform vec3 rTop, rMid, rHor, rSunDir, rSunCol;", ""].join("\n");
+  const BODY = [
+    "vec3 N = normalize((vec4(normal, 0.0) * viewMatrix).xyz);",
+    "vec3 V = normalize(cameraPosition - vSeaPos);",
+    "vec3 R = reflect(-V, N); R.y = abs(R.y);",
+    "float h = clamp(R.y, 0.0, 1.0);",
+    "vec3 sky = mix(rHor, rMid, smoothstep(0.0, 0.32, h)); sky = mix(sky, rTop, smoothstep(0.28, 0.92, h));",
+    "if (uMirrorOn > 0.5) sky = texture2D(uMirror, vMirror.xy / vMirror.w + N.xz * 0.07).rgb;",
+    "float F = 0.02 + 0.98 * pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 5.0);",
+    "vec3 deep = diffuse * (0.35 + 0.45 * clamp(dot(N, rSunDir), 0.0, 1.0));",
+    "float glint = pow(max(dot(R, rSunDir), 0.0), 600.0);",
+    "gl_FragColor.rgb = mix(deep, sky, F) + rSunCol * glint * 6.0;",
+    "#include <tonemapping_fragment>"].join("\n");
   function start() {
-    if (!fpSea || !fpSea.material.normalMap) return setTimeout(start, 300);
-    const m = fpSea.material;
+    const sky = fpSc && fpSc.userData.skyMat;
+    if (!fpSea || !sky || !fpSea.material.normalMap) return setTimeout(start, 300);
+    const m = fpSea.material, k = sky.uniforms;
     m.onBeforeCompile = s => {
-      Object.assign(s.uniforms, u);
-      s.vertexShader = "uniform mat4 uMirrorMatrix;\nvarying vec4 vMirror;\n" + s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvMirror = uMirrorMatrix * modelMatrix * vec4(transformed, 1.0);");
-      s.fragmentShader = "uniform sampler2D uMirror;\nuniform float uMirrorOn;\nvarying vec4 vMirror;\n" + s.fragmentShader.replace("#include <tonemapping_fragment>",
-        "vec3 flatUp = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);\n" +
-        "vec2 bend = (normal - flatUp).xy * 0.09;\n" +
-        "vec3 mirrored = texture2D(uMirror, vMirror.xy / vMirror.w + bend).rgb;\n" +
-        "float fres = 0.12 + 0.88 * pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);\n" +
-        "gl_FragColor.rgb = mix(gl_FragColor.rgb, mirrored, clamp(fres, 0.0, 0.85) * uMirrorOn);\n" +
-        "#include <tonemapping_fragment>");
+      Object.assign(s.uniforms, u, { rTop: k.uTop, rMid: k.uMid, rHor: k.uHor, rSunDir: k.uSunDir, rSunCol: k.uSunCol });
+      s.vertexShader = "uniform mat4 uMirrorMatrix;\nvarying vec4 vMirror;\nvarying vec3 vSeaPos;\n" + s.vertexShader.replace("#include <project_vertex>",
+        "#include <project_vertex>\nvSeaPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvMirror = uMirrorMatrix * vec4(vSeaPos, 1.0);");
+      s.fragmentShader = HEAD + s.fragmentShader.replace("#include <tonemapping_fragment>", BODY);
     };
-    m.customProgramCacheKey = () => "mirror";
-    m.needsUpdate = true;
+    m.customProgramCacheKey = () => "sunsea";
+    m.normalScale.set(0.28, 0.28); m.opacity = 0.92; m.needsUpdate = true;
     fpSea.onBeforeRender = (renderer, scene, camera) => {
       const on = window.GFX === "ultra" && camera !== cam;
       u.uMirrorOn.value = on ? 1 : 0;
