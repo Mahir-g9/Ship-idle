@@ -352,3 +352,18 @@ body.swimming #br-actions { bottom:calc(env(safe-area-inset-bottom) + 170px); }
 .sk-got { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.35); }
 .sk-got > div { background:#fff; border:2px solid #111; border-radius:18px; padding:20px 40px; display:flex; flex-direction:column; gap:10px; align-items:center; font-weight:700; }
 .sk-got svg { width:26px; height:26px; } .sk-got button { padding:9px 26px; }
+
+/* === v8.1.0 system dark mode === */
+@media (prefers-color-scheme: dark) {
+  #modal-upgrade, .sk-screen { background:#0f1420; color:#eef2f7; color-scheme:dark; }
+  #modal-upgrade .modal-title { color:#eef2f7; }
+  #modal-upgrade .close-btn { color:#eef2f7; }
+  .sk-shop button, .sk-screen button { color:#eef2f7; background:#1a2233; border-color:#55617a; }
+  .sk-shop .on, .sk-screen .sk-tabs .on { background:#eef2f7; color:#0f1420; border-color:#eef2f7; }
+  .sk-shop .sk-grid .on { background:#2d3950; color:#eef2f7; border-color:#ffd45e; }
+  .sk-craft, .sk-quest, .sk-crate, .sk-got > div { background:#161d2c; border-color:#55617a; }
+  .sk-craft h3 { border-color:#55617a; }
+  .sk-shop .sk-buy { background:#22c55e; color:#06230f; border-color:#22c55e; }
+  .sk-crate.t3 { background:linear-gradient(120deg,#5b2147,#a8326f,#55308a,#5b2147); background-size:300% 300%; }
+  .sk-got { background:rgba(0,0,0,.65); }
+}
