@@ -148,10 +148,12 @@ function calcPlaceAngle() {
 }
 
 function placeHeld() {
-  if (!heldItem || !ghostMesh || !spendInv(heldItem, 1)) return;
-  const obj = buildPlaceableGeo(heldItem);
-  obj.position.copy(ghostMesh.position);
-  obj.rotation.copy(ghostMesh.rotation);
+  if (!heldItem || !ghostMesh) return;
+  const pos = ghostMesh.position.clone(), rot = ghostMesh.rotation.clone(), kind = heldItem;
+  if (!spendInv(kind, 1)) return;
+  const obj = buildPlaceableGeo(kind);
+  obj.position.copy(pos);
+  obj.rotation.copy(rot);
   fpSc.add(obj); placedMeshes.push(obj);
   toast("Placed!");
   if ((inv[heldItem] || 0) <= 0) { heldItem = null; updateHeldVisual(); updateHotbarUI(); }
