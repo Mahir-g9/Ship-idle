@@ -15,8 +15,21 @@
     }
     return h;
   };
+  function seaSegs() {
+    const slider = document.getElementById("water-faces-slider");
+    try {
+      if (window.GFX === "ultra" && fp.faceIdx !== 3 && !localStorage.getItem("shipidle-faces")) {
+        slider.value = 3; slider.dispatchEvent(new Event("input"));
+        localStorage.setItem("shipidle-faces", "1");
+      }
+    } catch (e) {}
+    const n = window.GFX === "ultra" ? [96, 160, 214, 320][fp.faceIdx] : window.GFX === "low" ? 96 : 160;
+    const label = document.getElementById("water-faces-val"), text = "≈" + Math.round(Math.pow(n / 21.6, 2)) + " faces/m² near raft";
+    if (label && label.textContent !== text) label.textContent = text;
+    return n;
+  }
   function dense() {
-    const n = window.GFX === "ultra" ? 214 : window.GFX === "low" ? 96 : 160;
+    const n = seaSegs();
     if (fpSea.geometry.userData.n === n) return;
     const g = new THREE.PlaneGeometry(180, 180, n, n), p = g.attributes.position, uv = g.attributes.uv;
     const bend = v => { const u = v / 90; return 90 * (0.12 * u + 0.88 * u * u * u); };
