@@ -46,7 +46,7 @@
     show(jack ? "JACKPOT x5!" : "Crate opened", "+" + loot.boards + " Wood<br>+" + loot.metal + " Metal<br>+" + loot.copper + " Copper<br>+" + loot.money + " Money", jack);
     save(); panel();
   }
-  btn.onclick = track.onclick = e => { e.stopPropagation(); panel(); modal.classList.remove("hidden"); };
+  window.QD = { q: q, Q: Q, save: save }; btn.onclick = track.onclick = e => { e.stopPropagation(); window.openQuests(); };
   modal.onclick = e => { if (e.target === modal) modal.classList.add("hidden"); };
   const reel = triggerRodAction;
   triggerRodAction = function () { if (rodState.inWater) { q.fish++; save(); } reel(); };
@@ -67,8 +67,8 @@
     if (state.screen === "launch" || fp.paused || !fpSc) return;
     const x = Q[q.i];
     if (x && x[1]() >= x[2]) {
-      q.i++; q.crates += x[4]; addInv("money", x[3]); save();
-      show("Quest complete", x[0] + "<br>+" + x[3] + " Money, +" + x[4] + " crate", true);
+      (q.ready = q.ready || []).push(q.i); q.i++; save();
+      show("Quest complete", x[0] + "<br>Take your crate", true);
       if (!modal.classList.contains("hidden")) panel();
     }
     const c = Q[q.i];
